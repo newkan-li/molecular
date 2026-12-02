@@ -1323,6 +1323,20 @@
     return box;
   }
 
+  function resetChapterQuestions(cid) {
+    if (!confirm("重置本章所有题目的作答记录？\n阅读进度、笔记和闪卡不会被清除。")) return;
+    ["mcq", "judge", "fill", "self", "ck", "text", "wrong"].forEach(function (k) {
+      localStorage.removeItem(skey(cid, k));
+    });
+    var kps = jget(KPS_KEY, {}) || {};
+    Object.keys(kps).forEach(function (k) { if (k.indexOf(cid + "_") === 0) delete kps[k]; });
+    jset(KPS_KEY, kps);
+    var srs = srsAll() || {};
+    Object.keys(srs).forEach(function (k) { if (k.indexOf(cid + "_") === 0) delete srs[k]; });
+    srsSave(srs);
+    location.reload();
+  }
+
   function renderChapterUnitTest(cid, ch) {
     var counts = { mcq: (ch.mcq || []).length, judge: (ch.judge || []).length, fill: (ch.fill || []).length, short: (ch.short || []).length, calc: (ch.calc || []).length, term: (ch.term || []).length };
     var total = counts.mcq + counts.judge + counts.fill + counts.short + counts.calc + counts.term;
@@ -1330,6 +1344,10 @@
     var sec = el("section", "chapter-test"); sec.id = "chapter-test";
     sec.appendChild(el("h2", "", "📝 本章单元测试（含课后题）"));
     sec.appendChild(el("p", "hint", "以原书课后题为主，补充客观题与名词解释；共 " + total + " 题。客观题答错、主观题点“我不会”都会进入错题本。"));
+    var resetBtn = el("button", "navbtn", "🔄 重置本章所有题目");
+    resetBtn.style.cssText = "width:auto;margin:6px 0 10px";
+    resetBtn.onclick = function () { resetChapterQuestions(cid); };
+    sec.appendChild(resetBtn);
     var box = el("details", "test-wrap"); box.open = false;
     box.appendChild(el("summary", "", "展开本章单元测试（" + total + " 题）"));
     function ut(node) { if (node && node.id) node.id = "ut_" + node.id; return node; }
