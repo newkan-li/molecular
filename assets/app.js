@@ -2382,7 +2382,9 @@
       html += '</tbody></table>';
     }
     (T.chapters || []).forEach(function (ch) {
+      var meta = (ch.bookNotes ? ('教材精讲 ' + ch.bookNotes + '/' + (ch.moduleCount || 0) + ' 模块') : '') + (ch.moduleQs ? (' ｜ 教材题模块 ' + ch.moduleQs + ' 个') : '');
       html += '<div class="tb-chapter"><h3>' + esc(ch.title) + "</h3>" +
+        (meta ? '<p class="hint">' + esc(meta) + '</p>' : '') +
         '<table class="tbl"><thead><tr><th>教材章节（第5版）</th><th>本站模块</th><th>页号</th><th>覆盖</th><th></th></tr></thead><tbody>';
       (ch.maps || []).forEach(function (m) {
         var anchor = "s_" + ch.web + "_s" + m.mod + "_0";
