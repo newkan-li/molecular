@@ -2563,7 +2563,9 @@
   });
 
   /* ================= boot ================= */
-  document.addEventListener("DOMContentLoaded", function () {
+  function bootPage() {
+    if (window.__molBooted) return;
+    window.__molBooted = true;
     if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(function () { }); } catch (e) { } }
     maybeRemind(); setInterval(maybeRemind, 60000);
     var page = document.body.dataset.page;
@@ -2576,7 +2578,10 @@
     else if (page === "exam") renderExam();
     else if (page === "textbook") renderTextbook();
     else if (page === "zhenti") renderZhenti();
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootPage);
+  else bootPage();
+  window.CELL_BOOT = bootPage;
 
   window.CELL = {
     backupAll: backupAll, restoreAll: restoreAll, exportChapterPDF: exportChapterPDF,

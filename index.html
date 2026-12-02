@@ -98,23 +98,34 @@ body.locked{overflow:hidden}
 
   <footer>编者参考答案 · 仅供个人学习使用 · 逐题精讲由 AI 辅助整理 ｜ <a href="#" id="logout" style="color:inherit">退出登录</a></footer>
 </div>
-<script src="data/manifest.js?v=20261120fix58"></script>
-<script src="data/ch01.js?v=20261120fix58"></script>
-<script src="data/ch02.js?v=20261120fix58"></script>
-<script src="data/ch03.js?v=20261120fix58"></script>
-<script src="data/ch04.js?v=20261120fix58"></script><script src="data/ch05.js?v=20261120fix58"></script><script src="data/ch05b.js?v=20261120fix58"></script><script src="data/ch06.js?v=20261120fix58"></script><script src="data/ch06b.js?v=20261120fix58"></script>
-<script src="data/glossary.js?v=20261120fix58"></script>
-<script src="assets/app.js?v=20261120fix58"></script>
 <script>
 (function(){
   var SALT_B64="WcfhN5RtI/U+rac8FW9JiA==";
   var ITER=600000;
   var DK_B64="VUGyrNYenPHqT05Ww59WiZTFJrlZyCfkCJENMmUpQhM=";
   var KEY="mb_auth";
+  var V="20261120fix73";
   var gate=document.getElementById("gate");
+  var loading=false;
   function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
   function unlock(){gate.classList.add("hide");document.body.classList.remove("locked");}
   function lock(){gate.classList.remove("hide");document.body.classList.add("locked");}
+  function loadScript(src){
+    return new Promise(function(resolve,reject){
+      var el=document.createElement("script");el.src=src;el.onload=resolve;
+      el.onerror=function(){reject(new Error(src));};document.body.appendChild(el);
+    });
+  }
+  function loadApp(){
+    if(loading) return; loading=true;
+    var btn=document.getElementById("gatebtn"),err=document.getElementById("gateerr");
+    btn.disabled=true;btn.textContent="加载课程…";err.textContent="验证成功，正在加载课程数据…";
+    var data=["data/manifest.js","data/ch01.js","data/ch02.js","data/ch03.js","data/ch04.js","data/ch05.js","data/ch05b.js","data/ch06.js","data/ch06b.js","data/glossary.js"];
+    Promise.all(data.map(function(x){return loadScript(x+"?v="+V);}))
+      .then(function(){return loadScript("assets/app.js?v="+V);})
+      .then(function(){ if(window.CELL_BOOT) window.CELL_BOOT(); unlock(); })
+      .catch(function(){ err.textContent="课程加载失败，请刷新重试"; btn.disabled=false; btn.textContent="进入"; loading=false; });
+  }
   function bytesEqual(a,b){if(a.length!==b.length)return false;var d=0;for(var i=0;i<a.length;i++){d|=a[i]^b[i];}return d===0;}
   function derive(pw){
     var enc=new TextEncoder();
@@ -122,7 +133,7 @@ body.locked{overflow:hidden}
       .then(function(k){return crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(SALT_B64),iterations:ITER,hash:"SHA-256"},k,256);})
       .then(function(bits){return new Uint8Array(bits);});
   }
-  if(sessionStorage.getItem(KEY)==="1" || localStorage.getItem(KEY)==="1"){unlock();}
+  if(sessionStorage.getItem(KEY)==="1" || localStorage.getItem(KEY)==="1"){loadApp();}
   document.getElementById("logout").addEventListener("click",function(e){e.preventDefault();sessionStorage.removeItem(KEY);localStorage.removeItem(KEY);location.reload();});
   var form=document.getElementById("gateform"),pw=document.getElementById("gatepw"),err=document.getElementById("gateerr"),btn=document.getElementById("gatebtn");
   form.addEventListener("submit",function(e){
@@ -132,7 +143,7 @@ body.locked{overflow:hidden}
     if(!pw.value){err.textContent="请输入密码";return;}
     btn.disabled=true;btn.textContent="验证中…";
     derive(pw.value).then(function(got){
-      if(bytesEqual(got,b64(DK_B64))){sessionStorage.setItem(KEY,"1");localStorage.setItem(KEY,"1");unlock();}
+      if(bytesEqual(got,b64(DK_B64))){sessionStorage.setItem(KEY,"1");localStorage.setItem(KEY,"1");loadApp();}
       else{err.textContent="密码错误，请重试";pw.value="";pw.focus();}
       btn.disabled=false;btn.textContent="进入";
     }).catch(function(){err.textContent="验证失败，请重试";btn.disabled=false;btn.textContent="进入";});
