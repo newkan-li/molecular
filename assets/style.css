@@ -1476,3 +1476,8 @@ html[data-theme="dark"] .mt-q,html[data-theme="dark"] .mt-ans,html[data-theme="d
 .enbox li{margin:2px 0;color:#33475a}
 html[data-theme="dark"] .enbox{background:#1d2a36;border-left-color:#5b9bd5}
 html[data-theme="dark"] .en-h{color:#a8c6e0}html[data-theme="dark"] .enbox li{color:#d5e3ee}
+.mt-book{margin:4px 0 8px;padding:7px 9px;border-left:3px solid #168b8b;background:#f4fbfb;border-radius:6px;font-size:12.5px;line-height:1.65}
+.mt-book>summary{cursor:pointer;font-weight:700;color:#137878;margin-bottom:3px}
+.mt-book ul{margin:3px 0 0 18px;padding:0}
+html[data-theme="dark"] .mt-book{background:#1b2a2a;border-left-color:#4fb3b3;color:#d5e3ee}
+html[data-theme="dark"] .mt-book>summary{color:#8fd3d3}

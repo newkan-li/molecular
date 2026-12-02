@@ -1426,13 +1426,19 @@
     var more = (ch.short || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
     if (!more.length) more = (ch.term || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
     if (!more.length) more = (ch.calc || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
-    if (!mcq.length && !fill.length && !more.length) return null;
+    if (!mcq.length && !fill.length && !more.length && !(m.bookNotes && m.bookNotes.length)) return null;
     var allQ = [].concat(ch.mcq||[], ch.fill||[], ch.short||[], ch.term||[], ch.calc||[]);
     var chapterLevel = ch.modules.length > 1 && allQ.length && allQ.every(function (q) { return !q.modI || q.modI === 0; }) && m.i === 0;
-    if (!chapterLevel && !mcq.length && !fill.length && !more.length) return null;
     var box = el("div", "module-tb");
-    box.appendChild(el("div", "mt-h", chapterLevel ? "📚 本章教材题（朱玉贤配套题）" : "📚 本模块教材题（朱玉贤配套题）"));
-    box.appendChild(el("div", "hint", chapterLevel ? "这套题只有章级标签，放在章首，不硬塞到各模块；完整题库在章末测试。" : "只放本模块最相关的 3—5 题；完整题库在章末测试。答案默认折叠，先自己做。"));
+    if (m.bookNotes && m.bookNotes.length) {
+      var bd = el("details", "mt-book"); bd.open = true;
+      bd.innerHTML = '<summary>📖 本模块教材精讲</summary><ul>' + m.bookNotes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      box.appendChild(bd);
+    }
+    if (mcq.length || fill.length || more.length || chapterLevel) {
+      box.appendChild(el("div", "mt-h", chapterLevel ? "📚 本章教材题（朱玉贤配套题）" : "📚 本模块教材题（朱玉贤配套题）"));
+      box.appendChild(el("div", "hint", chapterLevel ? "这套题只有章级标签，放在章首，不硬塞到各模块；完整题库在章末测试。" : "只放本模块最相关的 3—5 题；完整题库在章末测试。答案默认折叠，先自己做。"));
+    }
     function card(q, kind) {
       var d = el("details", "mt-q");
       var title = q.q || q.term || "";
