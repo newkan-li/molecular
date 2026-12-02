@@ -1420,6 +1420,35 @@
     return box;
   }
 
+  function renderModuleTextbook(cid, ch, m) {
+    var mcq = (ch.mcq || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
+    var fill = (ch.fill || []).filter(function (q) { return q.modI === m.i; }).slice(0, 1);
+    var more = (ch.short || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
+    if (!more.length) more = (ch.term || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
+    if (!more.length) more = (ch.calc || []).filter(function (q) { return q.modI === m.i; }).slice(0, 2);
+    if (!mcq.length && !fill.length && !more.length) return null;
+    var allQ = [].concat(ch.mcq||[], ch.fill||[], ch.short||[], ch.term||[], ch.calc||[]);
+    var chapterLevel = ch.modules.length > 1 && allQ.length && allQ.every(function (q) { return !q.modI || q.modI === 0; }) && m.i === 0;
+    if (!chapterLevel && !mcq.length && !fill.length && !more.length) return null;
+    var box = el("div", "module-tb");
+    box.appendChild(el("div", "mt-h", chapterLevel ? "📚 本章教材题（朱玉贤配套题）" : "📚 本模块教材题（朱玉贤配套题）"));
+    box.appendChild(el("div", "hint", chapterLevel ? "这套题只有章级标签，放在章首，不硬塞到各模块；完整题库在章末测试。" : "只放本模块最相关的 3—5 题；完整题库在章末测试。答案默认折叠，先自己做。"));
+    function card(q, kind) {
+      var d = el("details", "mt-q");
+      var title = q.q || q.term || "";
+      var h = '<summary><span class="mt-k">' + (kind === "mcq" ? "选择" : kind === "fill" ? "填空" : kind === "term" ? "名词" : "简答") + '</span>' + esc(title) + '</summary>';
+      var body = "";
+      if (kind === "mcq" && q.o) body += '<div class="mt-opts">' + q.o.map(function (o) { return '<div>' + esc(o) + '</div>'; }).join("") + "</div>";
+      body += '<div class="mt-ans"><b>答案：</b>' + esc(q.a || q.def || "") + (q.e ? '<div class="mt-exp"><b>解析：</b>' + esc(q.e) + '</div>' : "") + "</div>";
+      d.innerHTML = h + body; return d;
+    }
+    mcq.forEach(function (q) { box.appendChild(card(q, "mcq")); });
+    fill.forEach(function (q) { box.appendChild(card(q, "fill")); });
+    more.forEach(function (q) { box.appendChild(card(q, q.term ? "term" : (q.a && q.steps ? "calc" : "short"))); });
+    var a = el("a", "mt-link", "去本章测试做完整题 →"); a.href = "#chapter-test"; box.appendChild(a);
+    return box;
+  }
+
   function renderChapter(cid) {
     var ch = window.CHAPTERS[cid];
     if (ch) backfillChecks(cid, ch);
@@ -1497,6 +1526,7 @@
     ch.modules.forEach(function (m) {
       var sec = el("section"); sec.id = "m" + m.i;
       sec.appendChild(el("h2", "", esc(m.name)));
+      var mtb = renderModuleTextbook(cid, ch, m); if (mtb) sec.appendChild(mtb);
       m.slides.forEach(function (s) {
         var key = cid + "_s" + m.i + "_" + s.i;
         var card = el("div", "slide"); card.id = "s_" + key;
