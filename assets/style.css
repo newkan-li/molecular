@@ -1481,3 +1481,8 @@ html[data-theme="dark"] .en-h{color:#a8c6e0}html[data-theme="dark"] .enbox li{co
 .mt-book ul{margin:3px 0 0 18px;padding:0}
 html[data-theme="dark"] .mt-book{background:#1b2a2a;border-left-color:#4fb3b3;color:#d5e3ee}
 html[data-theme="dark"] .mt-book>summary{color:#8fd3d3}
+.speakbtn{display:inline-block;margin:8px 0 2px;padding:5px 10px;border:1px solid #b9d3e6;border-radius:16px;background:#eef7fc;color:#1f5c8b;font-size:12px;cursor:pointer}
+.speakbtn:hover{background:#e2f0fa}
+.speakbtn[data-on="1"]{background:#fde9e5;border-color:#e2b5aa;color:#9b3a32}
+html[data-theme="dark"] .speakbtn{background:#22303d;border-color:#33475a;color:#a8c6e0}
+html[data-theme="dark"] .speakbtn[data-on="1"]{background:#3a2624;border-color:#6b3b32;color:#f0b8aa}

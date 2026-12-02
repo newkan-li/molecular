@@ -1349,6 +1349,29 @@
     return sec;
   }
 
+  var __speakBtn = null;
+  function stopSpeech() {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (__speakBtn) { __speakBtn.textContent = "🔊 语音讲解"; __speakBtn.dataset.on = "0"; __speakBtn = null; }
+  }
+  function speakSlide(s, btn) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { alert("当前浏览器不支持语音朗读，请使用 Chrome/Edge。"); return; }
+    if (btn.dataset.on === "1") { stopSpeech(); return; }
+    stopSpeech();
+    var txt = s.audio || ((s.title || "") + "。 " + (s.points || []).join("。 ") + "。 " + (s.notes || ""));
+    txt = String(txt).replace(/<[^>]+>/g, " ").replace(/本页主题：|PPT内容：|讲解：|英文术语：|补充讲解：|读图提示：/g, " ").replace(/\s+/g, " ").trim();
+    if (!txt) { alert("本页暂无语音讲解文本。"); return; }
+    var u = new SpeechSynthesisUtterance(txt);
+    u.lang = "zh-CN"; u.rate = 0.92; u.pitch = 1.0;
+    var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    var zh = vs.filter(function (v) { return /^zh|Chinese|中文|普通话/i.test(v.lang + " " + v.name); })[0];
+    if (zh) u.voice = zh;
+    u.onend = function () { btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null; };
+    u.onerror = function () { btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null; };
+    __speakBtn = btn; btn.dataset.on = "1"; btn.textContent = "⏹ 停止讲解";
+    window.speechSynthesis.speak(u);
+  }
+
   function renderNotes(notes) {
     var box = el("div", "notes notes-rich");
     var TERM_EN = {
@@ -1616,6 +1639,12 @@
         };
         body.appendChild(img);
         var notesBox = renderNotes(s.notes);
+        if (s.notes || (s.points && s.points.length)) {
+          var spb = el("button", "speakbtn", "🔊 语音讲解");
+          spb.type = "button"; spb.title = "浏览器朗读本页详细讲解与要点";
+          spb.onclick = function () { speakSlide(s, spb); };
+          notesBox.appendChild(spb);
+        }
         body.appendChild(notesBox);
         var qaBox = renderQA(s.qa); if (qaBox) notesBox.appendChild(qaBox);
         card.appendChild(body);
