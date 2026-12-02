@@ -1354,6 +1354,11 @@
     try { window.speechSynthesis.cancel(); } catch (e) {}
     if (__speakBtn) { __speakBtn.textContent = "🔊 语音讲解"; __speakBtn.dataset.on = "0"; __speakBtn = null; }
   }
+  function pickChineseVoice(vs) {
+    var zh = vs.filter(function (v) { return /^zh([-_]|$)/i.test(String(v.lang || '')); });
+    if (zh.length) return zh[0];
+    return vs.filter(function (v) { return /chinese|中文|普通话|huihui|yaoyao|xiaoxiao|ting-ting|mei-jia|sin-ji|kangkang/i.test(String(v.name || '')); })[0] || null;
+  }
   function speakSlide(s, btn) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { alert("当前浏览器不支持语音朗读，请使用 Chrome/Edge。"); return; }
     if (btn.dataset.on === "1") { stopSpeech(); return; }
@@ -1361,15 +1366,37 @@
     var txt = s.audio || ((s.title || "") + "。 " + (s.points || []).join("。 ") + "。 " + (s.notes || ""));
     txt = String(txt).replace(/<[^>]+>/g, " ").replace(/本页主题：|PPT内容：|讲解：|英文术语：|补充讲解：|读图提示：/g, " ").replace(/\s+/g, " ").trim();
     if (!txt) { alert("本页暂无语音讲解文本。"); return; }
-    var u = new SpeechSynthesisUtterance(txt);
-    u.lang = "zh-CN"; u.rate = 0.92; u.pitch = 1.0;
+    function run() {
+      var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      var zh = pickChineseVoice(vs);
+      if (!zh) {
+        btn.textContent = "🔊 语音讲解";
+        btn.dataset.on = "0";
+        alert("没有检测到中文语音。\n\n请安装系统中文语音，或使用 Edge/Chrome 并允许语音；否则浏览器会用英文声音朗读中文。");
+        return;
+      }
+      var u = new SpeechSynthesisUtterance(txt);
+      u.voice = zh;
+      u.lang = zh.lang || "zh-CN";
+      u.rate = 0.92; u.pitch = 1.0;
+      u.onend = function () { btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null; };
+      u.onerror = function (e) {
+        btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null;
+        if (e && e.error !== "interrupted" && e.error !== "canceled") alert("语音播放失败：" + (e.error || "未知错误"));
+      };
+      __speakBtn = btn; btn.dataset.on = "1"; btn.textContent = "⏹ 停止讲解";
+      window.speechSynthesis.speak(u);
+    }
     var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    var zh = vs.filter(function (v) { return /^zh|Chinese|中文|普通话/i.test(v.lang + " " + v.name); })[0];
-    if (zh) u.voice = zh;
-    u.onend = function () { btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null; };
-    u.onerror = function () { btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null; };
-    __speakBtn = btn; btn.dataset.on = "1"; btn.textContent = "⏹ 停止讲解";
-    window.speechSynthesis.speak(u);
+    if (!vs.length) {
+      btn.textContent = "⏳ 加载中文语音...";
+      var fired = false;
+      function once() { if (fired) return; fired = true; run(); }
+      if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", once, { once: true });
+      setTimeout(once, 800);
+      return;
+    }
+    run();
   }
 
   function renderNotes(notes) {
