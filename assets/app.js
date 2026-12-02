@@ -1601,11 +1601,18 @@
         head.innerHTML = '<span class="t">' + esc(s.title) + '</span><span class="lv lv-' + esc(lv) + '">' + esc(lv) + "</span>";
         card.appendChild(head);
         var body = el("div", "body");
-        var img = el("img"); img.src = s.img; img.loading = (s.page && s.page <= 3) ? "eager" : "lazy"; img.decoding = "async"; img.alt = s.title;
-        img.onclick = function () { document.getElementById("lbimg").src = s.img; document.getElementById("lightbox").classList.add("on"); };
+        var img = el("img");
+        var imgUrl = s.img + (s.img.indexOf("?") >= 0 ? "&" : "?") + "v=20261120fix14";
+        img.src = imgUrl; img.loading = (s.page && s.page <= 3) ? "eager" : "lazy"; img.decoding = "async"; img.alt = s.title;
+        img.onclick = function () { document.getElementById("lbimg").src = this.src; document.getElementById("lightbox").classList.add("on"); };
         img.onerror = function () {
+          if (!this.dataset.retry) {
+            this.dataset.retry = "1";
+            this.src = imgUrl + "&retry=1";
+            return;
+          }
           this.style.display = "none";
-          if (!body.querySelector(".imgfail")) body.appendChild(el("div", "imgfail", "PPT图片加载失败：" + s.title + "。请刷新页面或检查网络。"));
+          if (!body.querySelector(".imgfail")) body.appendChild(el("div", "imgfail", "PPT图片加载失败：" + s.title + "。已自动重试，请刷新页面或点击图片重新加载。"));
         };
         body.appendChild(img);
         var notesBox = renderNotes(s.notes);
