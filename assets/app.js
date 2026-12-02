@@ -1147,8 +1147,8 @@
   function renderCheckpoint(cid, kp, qByKp, slide) {
     var pick = pickCheckpoint(qByKp, kp);
     var q, kind;
-    if (slide && slide.check) { q = slide.check; kind = q.kind || "mcq"; }
-    else if (pick) { q = pick.q; kind = pick.kind; }
+    if (slide && slide.check && slide.check.q && slide.check.q !== "undefined") { q = slide.check; kind = q.kind || "mcq"; }
+    else if (pick && pick.q && pick.q.q) { q = pick.q; kind = pick.kind; }
     else return null;
     var box = el("div", "checkpoint");
     box.appendChild(el("div", "cp-h", "🎯 本页自测（选做，不计入已读）"));
