@@ -1449,15 +1449,55 @@
     return box;
   }
 
+  var MOL_TERM_DEF = {
+    "转录": ["Transcription", "以DNA为模板、RNA聚合酶催化合成RNA的过程。"],
+    "原核生物": ["Prokaryotes", "无核膜包被细胞核的生物，包括细菌和古菌。"],
+    "真核生物": ["Eukaryotes", "有核膜和膜性细胞器的生物。"],
+    "聚合酶": ["Polymerase", "催化核苷酸聚合成长链核酸的酶。"],
+    "模板": ["Template", "指导新链合成的亲代核酸链。"],
+    "模板链": ["Template strand", "转录时被RNA聚合酶读取、与RNA互补的DNA链。"],
+    "终止": ["Termination", "转录或翻译在特定信号处结束的过程。"],
+    "起始": ["Initiation", "转录/翻译复合体在起始位点组装并开始合成。"],
+    "延伸": ["Elongation", "新生RNA或肽链不断加长的阶段。"],
+    "操纵子": ["Operon", "原核生物中功能相关基因成簇、共用启动子的转录单位。"],
+    "启动子": ["Promoter", "RNA聚合酶识别并结合、启动转录的DNA序列。"],
+    "大肠杆菌": ["E. coli", "革兰氏阴性杆菌，分子生物学常用模式生物。"],
+    "全酶": ["Holoenzyme", "核心酶与σ因子结合形成的完整RNA聚合酶。"],
+    "核心酶": ["Core enzyme", "α2ββ′ω组成的RNA聚合酶催化核心。"],
+    "亚基": ["Subunit", "构成多亚基蛋白的单个多肽链。"],
+    "σ因子": ["Sigma factor", "识别启动子、决定转录起始特异性的细菌RNA聚合酶亚基。"],
+    "足迹法": ["Footprinting", "用核酸酶保护实验确定蛋白在DNA上结合位置的方法。"],
+    "反式作用因子": ["Trans-acting factor", "由其他基因编码、可扩散并结合DNA调控转录的蛋白。"],
+    "结构基因": ["Structural gene", "编码蛋白质或RNA产物的基因。"],
+    "调控基因": ["Regulator gene", "编码调控蛋白、控制其他基因表达的基因。"],
+    "变构调控": ["Allostery", "效应物结合使蛋白构象改变而调节活性的方式。"],
+    "阻遏蛋白": ["Repressor", "结合操纵基因、阻止转录的调控蛋白。"],
+    "操纵基因": ["Operator", "阻遏蛋白结合的DNA位点。"],
+    "激活蛋白": ["Activator", "结合DNA后促进转录的调控蛋白。"],
+    "辅阻遏物": ["Co-repressor", "与阻遏蛋白结合后使其活化、抑制转录的小分子。"],
+    "增强子": ["Enhancer", "可远距离增强启动子转录活性的DNA元件。"],
+    "α-鹅膏蕈碱": ["α-Amanitin", "特异性抑制真核RNA聚合酶II的毒素。"],
+    "前启始复合体": ["Preinitiation complex", "RNA聚合酶II与通用转录因子在启动子上组装的复合体。"],
+    "启动子清除": ["Promoter clearance", "RNA聚合酶离开启动子、进入延伸的阶段。"],
+    "中介体": ["Mediator", "连接转录因子与RNA聚合酶II的共激活复合体。"],
+    "核心启动子": ["Core promoter", "足够招募RNA聚合酶II和通用转录因子的最小启动子区域。"],
+    "凝胶迁移实验": ["Gel shift assay (EMSA)", "通过电泳迁移率变化检测蛋白与DNA结合的实验。"],
+    "生物素": ["Biotin", "可与链霉亲和素高亲和结合、用于标记和检测的小分子。"]
+  };
+
   function renderEnglishTerms(cid, s) {
     var gs = (window.GLOSSARY || []).filter(function (g) { return g.ch === cid; });
-    if (!gs.length) return null;
     var hay = (s.title || "") + " " + (s.notes || "") + " " + (s.points || []).join(" ");
     var hits = [];
     gs.forEach(function (g) {
       if (!g.t) return;
       if (hay.indexOf(g.t) >= 0 || (g.en && hay.toLowerCase().indexOf(String(g.en).toLowerCase()) >= 0)) hits.push(g);
     });
+    if (!hits.length) {
+      Object.keys(MOL_TERM_DEF).forEach(function (k) {
+        if (hay.indexOf(k) >= 0) hits.push({t:k,en:MOL_TERM_DEF[k][0],d:MOL_TERM_DEF[k][1]});
+      });
+    }
     var uniq = {}, out = [];
     hits.forEach(function (g) { var k = g.en || g.t; if (!uniq[k]) { uniq[k] = 1; out.push(g); } });
     if (!out.length) return null;
