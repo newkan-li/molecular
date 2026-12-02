@@ -441,10 +441,13 @@
     if (!q || !q.kp) return "";
     return ' <a class="ppt-link" href="#s_' + q.kp + '">📽 对应PPT页</a>';
   }
+  function srcTag(q) {
+    return q && q.src ? '<span class="src">[' + esc(q.src) + ']</span>' : "";
+  }
 
   function renderMCQ(cid, q, idx) {
     var box = el("div", "q"); box.id = "q_" + q.id;
-    box.appendChild(el("p", "qq", "第 " + idx + " 题 " + esc(q.q) + (q.mod ? '<span class="src">[' + esc(q.mod) + "]</span>" : "") + kpJump(q)));
+    box.appendChild(el("p", "qq", "第 " + idx + " 题 " + srcTag(q) + " " + esc(q.q) + (q.mod ? '<span class="src">[' + esc(q.mod) + "]</span>" : "") + kpJump(q)));
     var opts = el("div", "mcq");
     q.o.forEach(function (o) {
       var letter = o.trim().charAt(0);
@@ -502,7 +505,7 @@
   /* ================= 判断题 ================= */
   function renderJudge(cid, q, idx) {
     var box = el("div", "q"); box.id = "q_" + q.id;
-    box.appendChild(el("p", "qq", "第 " + idx + " 题（判断对错） " + esc(q.q) + kpJump(q)));
+    box.appendChild(el("p", "qq", "第 " + idx + " 题（判断对错） " + srcTag(q) + " " + esc(q.q) + kpJump(q)));
     var opts = el("div", "mcq");
     ["对", "错"].forEach(function (v) {
       var b = el("button", "mopt", v); b.dataset.l = v;
@@ -687,7 +690,7 @@
   /* ================= fill ================= */
   function renderFill(cid, q, idx) {
     var box = el("div", "q"); box.id = "q_" + q.id;
-    box.appendChild(el("p", "qq", "第 " + idx + " 题 " + esc(q.q) + kpJump(q)));
+    box.appendChild(el("p", "qq", "第 " + idx + " 题 " + srcTag(q) + " " + esc(q.q) + kpJump(q)));
     var inp = el("input", "ans"); inp.placeholder = "输入答案（多个空用逗号分隔）";
     inp.value = textStore(cid)[q.id] || "";
     inp.addEventListener("input", function () { saveText(cid, q.id, inp.value); });
@@ -754,7 +757,7 @@
         answerHTML = "<b>参考答案：</b><br>" + esc(q.a).replace(/\n/g, "<br>");
       }
     }
-    box.appendChild(el("p", "qq", title + kpJump(q)));
+    box.appendChild(el("p", "qq", title + srcTag(q) + kpJump(q)));
     var ta = el("textarea", "ta");
     ta.placeholder = (kind === "term")
       ? "在此用键盘输入你的定义（先自己写，再展开标准定义核对；内容会自动保存）"
@@ -1151,7 +1154,7 @@
     else if (pick && pick.q && pick.q.q) { q = pick.q; kind = pick.kind; }
     else return null;
     var box = el("div", "checkpoint");
-    box.appendChild(el("div", "cp-h", "🎯 本页自测（选做，不计入已读）"));
+    box.appendChild(el("div", "cp-h", "🎯 本页自测（选做，不计入已读）" + srcTag(q)));
     var done = false;
     var fb = el("div", "cp-fb");
     function optLetter(o) { return String(o).trim().charAt(0); }
@@ -1325,7 +1328,7 @@
     var total = counts.mcq + counts.judge + counts.fill + counts.short + counts.calc + counts.term;
     if (!total) return null;
     var sec = el("section", "chapter-test"); sec.id = "chapter-test";
-    sec.appendChild(el("h2", "", "📝 本章单元测试（课后题优先）"));
+    sec.appendChild(el("h2", "", "📝 本章单元测试（含课后题）"));
     sec.appendChild(el("p", "hint", "以原书课后题为主，补充客观题与名词解释；共 " + total + " 题。客观题答错、主观题点“我不会”都会进入错题本。"));
     var box = el("details", "test-wrap"); box.open = false;
     box.appendChild(el("summary", "", "展开本章单元测试（" + total + " 题）"));
@@ -1333,14 +1336,14 @@
     var no = 0;
     function hn(t) { return el("h3", "", ["一", "二", "三", "四", "五", "六"][no++] + "、" + t); }
     if (counts.short || counts.calc) {
-      box.appendChild(hn("原书课后题（简答 / 论述）"));
+      box.appendChild(hn("原书课后题（简答 / 论述 / 名词解释）"));
       (ch.short || []).forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "short"))); });
       (ch.calc || []).forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "calc"))); });
     }
     if (counts.mcq) { box.appendChild(hn("选择题（补充检测）")); ch.mcq.forEach(function (q, i) { box.appendChild(ut(renderMCQ(cid, q, i + 1))); }); }
     if (counts.judge) { box.appendChild(hn("判断题（补充检测）")); ch.judge.forEach(function (q, i) { box.appendChild(ut(renderJudge(cid, q, i + 1))); }); }
     if (counts.fill) { box.appendChild(hn("填空题（补充检测）")); ch.fill.forEach(function (q, i) { box.appendChild(ut(renderFill(cid, q, i + 1))); }); }
-    if (counts.term) { box.appendChild(hn("名词解释")); ch.term.forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "term"))); }); }
+    if (counts.term) { box.appendChild(hn("名词解释（课后题）")); ch.term.forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "term"))); }); }
     sec.appendChild(box);
     var bar = el("div", "navbtns");
     var wb = el("button", "navbtn", "📕 打开本章错题本"); wb.onclick = function () { openWrongDrawer(cid, ch); }; bar.appendChild(wb);
@@ -1442,7 +1445,7 @@
     function card(q, kind) {
       var d = el("details", "mt-q");
       var title = q.q || q.term || "";
-      var h = '<summary><span class="mt-k">' + (kind === "mcq" ? "选择" : kind === "fill" ? "填空" : kind === "term" ? "名词" : "简答") + '</span>' + esc(title) + '</summary>';
+      var h = '<summary><span class="mt-k">' + (kind === "mcq" ? "选择" : kind === "fill" ? "填空" : kind === "term" ? "名词" : "简答") + '</span>' + srcTag(q) + ' ' + esc(title) + '</summary>';
       var body = "";
       if (kind === "mcq" && q.o) body += '<div class="mt-opts">' + q.o.map(function (o) { return '<div>' + esc(o) + '</div>'; }).join("") + "</div>";
       body += '<div class="mt-ans"><b>答案：</b>' + esc(q.a || q.def || "") + (q.e ? '<div class="mt-exp"><b>解析：</b>' + esc(q.e) + '</div>' : "") + "</div>";

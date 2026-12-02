@@ -245,6 +245,7 @@ html[data-theme="sepia"] .fc-mn{background:#f6ecd2;border-color:#e6d3a3;color:#9
 /* ================= 本页自测 / 掌握度热力图 ================= */
 .checkpoint{margin-top:10px;border:1px dashed #b9d2e6;border-radius:10px;padding:8px 12px;background:#f7fbff}
 .checkpoint .cp-h{font-weight:700;color:var(--blue);font-size:13px;margin-bottom:4px}
+.checkpoint .cp-h .src{font-weight:400;color:var(--sub);font-size:11px;margin-left:4px}
 .checkpoint .cp-q{font-size:13px;margin-bottom:6px}
 .checkpoint .cp-opts{display:flex;gap:6px;flex-wrap:wrap}
 .checkpoint .cp-opt{border:1px solid #c6d8ea;background:#fff;color:var(--ink);border-radius:8px;padding:4px 12px;font-size:12.5px;cursor:pointer;text-align:left}
