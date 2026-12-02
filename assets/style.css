@@ -415,7 +415,6 @@ html[data-theme="dark"] .redobar .hint{color:#b9c6d6}
 .vsec{margin:8px 0}
 .vsec-h{font-size:12.5px;color:#26506e;margin:4px 0 6px}
 .vplayer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:10px 0}
-.vp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
 .vp-close{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--fg)}
 .vp-frame{position:relative;width:100%;height:0;padding-bottom:56.25%;background:#000;border-radius:8px;overflow:hidden}
 .vp-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -1481,13 +1480,3 @@ html[data-theme="dark"] .en-h{color:#a8c6e0}html[data-theme="dark"] .enbox li{co
 .mt-book ul{margin:3px 0 0 18px;padding:0}
 html[data-theme="dark"] .mt-book{background:#1b2a2a;border-left-color:#4fb3b3;color:#d5e3ee}
 html[data-theme="dark"] .mt-book>summary{color:#8fd3d3}
-.speakbtn{display:inline-block;margin:8px 0 2px;padding:5px 10px;border:1px solid #b9d3e6;border-radius:16px;background:#eef7fc;color:#1f5c8b;font-size:12px;cursor:pointer}
-.speakbtn:hover{background:#e2f0fa}
-.speakbtn[data-on="1"]{background:#fde9e5;border-color:#e2b5aa;color:#9b3a32}
-html[data-theme="dark"] .speakbtn{background:#22303d;border-color:#33475a;color:#a8c6e0}
-html[data-theme="dark"] .speakbtn[data-on="1"]{background:#3a2624;border-color:#6b3b32;color:#f0b8aa}
-.voicepick{margin:8px 4px 10px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.vp-h{font-size:11.5px;font-weight:700;color:#1f5c8b;margin-bottom:4px}
-.vp-sel{width:100%;font-size:11px;padding:3px;border:1px solid #cbd9ea;border-radius:5px;background:#fff;color:#22303c}
-.vp-test{margin-top:5px;padding:3px 8px;font-size:11px;border:1px solid #b9d3e6;border-radius:12px;background:#eef7fc;color:#1f5c8b;cursor:pointer}
-html[data-theme="dark"] .voicepick{background:#1b2531;border-color:#2c3a4a}html[data-theme="dark"] .vp-h{color:#a8c6e0}html[data-theme="dark"] .vp-sel{background:#22303d;border-color:#33475a;color:#d5e3ee}html[data-theme="dark"] .vp-test{background:#22303d;border-color:#33475a;color:#a8c6e0}

@@ -1349,75 +1349,6 @@
     return sec;
   }
 
-  var VOICE_KEY = "molbio_voice";
-  function allVoices() { return (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : []; }
-  function zhVoice(v) { return /^zh([-_]|$)/i.test(String(v.lang || "")) || /chinese|中文|普通话|huihui|yaoyao|xiaoxiao|ting-ting|mei-jia|sin-ji|kangkang/i.test(String(v.name || "")); }
-  function selectedVoice() {
-    var vs = allVoices(), name = "";
-    try { name = localStorage.getItem(VOICE_KEY) || ""; } catch (e) {}
-    if (name) { for (var i = 0; i < vs.length; i++) if (vs[i].name === name) return vs[i]; }
-    return vs.filter(zhVoice)[0] || null;
-  }
-  function fillVoiceSelect(sel) {
-    if (!sel) return;
-    var vs = allVoices(); sel.innerHTML = "";
-    if (!vs.length) { var o = document.createElement("option"); o.textContent = "未检测到语音"; sel.appendChild(o); return; }
-    var zh = vs.filter(zhVoice), other = vs.filter(function (v) { return !zhVoice(v); });
-    function add(v, label) { var o = document.createElement("option"); o.value = v.name; o.textContent = label; if (selectedVoice() && selectedVoice().name === v.name) o.selected = true; sel.appendChild(o); }
-    zh.forEach(function (v) { add(v, "中文：" + v.name + " (" + v.lang + ")"); });
-    other.forEach(function (v) { add(v, "其他：" + v.name + " (" + v.lang + ")"); });
-  }
-
-  var __speakBtn = null;
-  function stopSpeech() {
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    if (__speakBtn) { __speakBtn.textContent = "🔊 语音讲解"; __speakBtn.dataset.on = "0"; __speakBtn = null; }
-  }
-  function pickChineseVoice(vs) {
-    var zh = vs.filter(function (v) { return /^zh([-_]|$)/i.test(String(v.lang || '')); });
-    if (zh.length) return zh[0];
-    return vs.filter(function (v) { return /chinese|中文|普通话|huihui|yaoyao|xiaoxiao|ting-ting|mei-jia|sin-ji|kangkang/i.test(String(v.name || '')); })[0] || null;
-  }
-  function speakSlide(s, btn) {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { alert("当前浏览器不支持语音朗读，请使用 Chrome/Edge。"); return; }
-    if (btn.dataset.on === "1") { stopSpeech(); return; }
-    stopSpeech();
-    var txt = s.audio || ((s.title || "") + "。 " + (s.points || []).join("。 ") + "。 " + (s.notes || ""));
-    txt = String(txt).replace(/<[^>]+>/g, " ").replace(/本页主题：|PPT内容：|讲解：|英文术语：|补充讲解：|读图提示：/g, " ").replace(/\s+/g, " ").trim();
-    if (!txt) { alert("本页暂无语音讲解文本。"); return; }
-    function run() {
-      var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      var zh = selectedVoice();
-      if (!zh) {
-        btn.textContent = "🔊 语音讲解";
-        btn.dataset.on = "0";
-        alert("没有检测到中文语音。\n\n请安装系统中文语音，或使用 Edge/Chrome 并允许语音；否则浏览器会用英文声音朗读中文。");
-        return;
-      }
-      var u = new SpeechSynthesisUtterance(txt);
-      u.voice = zh;
-      u.lang = zh.lang || "zh-CN";
-      u.rate = 0.92; u.pitch = 1.0;
-      u.onend = function () { btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null; };
-      u.onerror = function (e) {
-        btn.textContent = "🔊 语音讲解"; btn.dataset.on = "0"; __speakBtn = null;
-        if (e && e.error !== "interrupted" && e.error !== "canceled") alert("语音播放失败：" + (e.error || "未知错误"));
-      };
-      __speakBtn = btn; btn.dataset.on = "1"; btn.textContent = "⏹ 停止讲解";
-      window.speechSynthesis.speak(u);
-    }
-    var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    if (!vs.length) {
-      btn.textContent = "⏳ 加载中文语音...";
-      var fired = false;
-      function once() { if (fired) return; fired = true; run(); }
-      if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", once, { once: true });
-      setTimeout(once, 800);
-      return;
-    }
-    run();
-  }
-
   function renderNotes(notes) {
     var box = el("div", "notes notes-rich");
     var TERM_EN = {
@@ -1591,21 +1522,6 @@
     document.title = ch.title + " · 分子生物学";
     var aside = document.getElementById("sidebar"), main = document.getElementById("main");
     aside.innerHTML = '<div class="ttl">' + esc(ch.title) + '</div><a href="index.html">← 返回首页</a><a href="textbook.html">📚 教材对照表</a><a href="glossary.html">📖 术语表</a><a href="videos.html">🎬 视频微课索引</a><a href="review.html">🔁 今日复习</a><a href="flashcards.html?ch=' + esc(cid) + '">🃏 闪卡</a><a href="exam.html">📝 模拟测验</a>';
-    var vbox = el("div", "voicepick");
-    vbox.innerHTML = '<div class="vp-h">🔊 语音设置</div><select class="vp-sel" aria-label="选择语音"></select><button class="vp-test" type="button">试听</button>';
-    aside.appendChild(vbox);
-    var vsel = vbox.querySelector(".vp-sel");
-    fillVoiceSelect(vsel);
-    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { fillVoiceSelect(vsel); };
-    vsel.onchange = function () { try { localStorage.setItem(VOICE_KEY, vsel.value); } catch (e) {} };
-    vbox.querySelector(".vp-test").onclick = function () {
-      var v = selectedVoice();
-      if (!v) { alert("没有检测到中文语音。请安装系统中文语音，或改用 Edge。"); return; }
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance("这是中文语音测试。当前使用的是" + v.name + "。");
-      u.voice = v; u.lang = v.lang || "zh-CN"; u.rate = 0.9;
-      window.speechSynthesis.speak(u);
-    };
     if (window.MOLVIDEOS && window.MOLVIDEOS[cid]) { var va = el("a", "", "🎬 本章微课"); va.href = "#videos"; aside.appendChild(va); }
     aside.appendChild(el("div", "grp", "各模块（概念 + 考题）"));
     ch.modules.forEach(function (m) {
@@ -1700,12 +1616,6 @@
         };
         body.appendChild(img);
         var notesBox = renderNotes(s.notes);
-        if (s.notes || (s.points && s.points.length)) {
-          var spb = el("button", "speakbtn", "🔊 语音讲解");
-          spb.type = "button"; spb.title = "浏览器朗读本页详细讲解与要点";
-          spb.onclick = function () { speakSlide(s, spb); };
-          notesBox.appendChild(spb);
-        }
         body.appendChild(notesBox);
         var qaBox = renderQA(s.qa); if (qaBox) notesBox.appendChild(qaBox);
         card.appendChild(body);
