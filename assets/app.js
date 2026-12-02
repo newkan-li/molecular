@@ -2400,12 +2400,12 @@
     var html = '<p class="hint">' + esc(T.source) + " ｜ " + esc(T.note) + "</p>" +
       '<p class="hint">📌 本站目前对应教材：<b>' + esc(mappedNames) + '</b>。教师课件将部分章节拆成多次讲授，本表按“本站模块”逐项对应。</p>';
     if (T.teacherMap && T.teacherMap.length) {
-      html += '<h3 style="margin:18px 0 6px">📌 教材章号 ↔ 老师PPT章号（总览）</h3>' +
-        '<p class="hint">此表只用于看章号对应；具体到每个模块是否覆盖、跨哪几章，以下面的“模块级对照表”为准。老师PPT按授课顺序编号，不等同于教材章号。</p>' +
-        '<table class="tbl"><thead><tr><th>教材（第5版）</th><th>老师PPT</th><th>本站</th><th>覆盖</th></tr></thead><tbody>';
+      html += '<h3 style="margin:18px 0 6px">📌 老师PPT → 教材章节（严格对应）</h3>' +
+        '<p class="hint">一行只对应一个老师PPT章节；一个PPT跨教材两章时拆成两行，不做模糊合并。具体模块覆盖以下面的“模块级对照表”为准。</p>' +
+        '<table class="tbl"><thead><tr><th>老师PPT（授课章节）</th><th>对应教材章节（第5版）</th><th>本站</th><th>覆盖</th></tr></thead><tbody>';
       T.teacherMap.forEach(function (x) {
         var site = x.site && x.site !== '—' ? ('<a href="' + x.site.split(' / ')[0] + '.html">' + esc(x.site) + '</a>') : '—';
-        html += '<tr><td>' + esc(x.tb) + '</td><td>' + esc(x.teacher) + '</td><td>' + site + '</td><td>' + esc(x.status) + '</td></tr>';
+        html += '<tr><td>' + esc(x.teacher) + '</td><td>' + esc(x.tb) + '</td><td>' + site + '</td><td>' + esc(x.status) + '</td></tr>';
       });
       html += '</tbody></table>';
     }
