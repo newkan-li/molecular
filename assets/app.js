@@ -1449,6 +1449,25 @@
     return box;
   }
 
+  function renderEnglishTerms(cid, s) {
+    var gs = (window.GLOSSARY || []).filter(function (g) { return g.ch === cid; });
+    if (!gs.length) return null;
+    var hay = (s.title || "") + " " + (s.notes || "") + " " + (s.points || []).join(" ");
+    var hits = [];
+    gs.forEach(function (g) {
+      if (!g.t) return;
+      if (hay.indexOf(g.t) >= 0 || (g.en && hay.toLowerCase().indexOf(String(g.en).toLowerCase()) >= 0)) hits.push(g);
+    });
+    var uniq = {}, out = [];
+    hits.forEach(function (g) { var k = g.en || g.t; if (!uniq[k]) { uniq[k] = 1; out.push(g); } });
+    if (!out.length) return null;
+    var box = el("div", "enbox");
+    box.innerHTML = '<div class="en-h">🔤 本页英文术语</div><ul>' + out.slice(0, 3).map(function (g) {
+      return '<li><b>' + esc(g.en || g.t) + '</b> — ' + esc(g.t) + '：' + esc(g.d || "") + '</li>';
+    }).join("") + '</ul>';
+    return box;
+  }
+
   function renderChapter(cid) {
     var ch = window.CHAPTERS[cid];
     if (ch) backfillChecks(cid, ch);
@@ -1553,6 +1572,7 @@
             s.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
           card.appendChild(pb);
         }
+        var enb = renderEnglishTerms(cid, s); if (enb) card.appendChild(enb);
         if (s.fig) {
           var fb = el("div", "fignote");
           fb.innerHTML = '<div class="fn-h">🔍 图注解读</div><p>' + esc(s.fig).replace(/\n/g, "<br>") + "</p>";

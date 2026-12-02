@@ -1470,3 +1470,9 @@ html[data-theme="dark"] .mobile-navmask{background:rgba(0,0,0,.38);-webkit-backd
 html[data-theme="dark"] .module-tb{background:#1b2531;border-color:#2c3a4a}
 html[data-theme="dark"] .mt-h,html[data-theme="dark"] .mt-link{color:#a8c6e0}
 html[data-theme="dark"] .mt-q,html[data-theme="dark"] .mt-ans,html[data-theme="dark"] .mt-q>summary{color:#d5e3ee;border-color:#2c3a4a}
+.enbox{margin:8px 0;padding:9px 12px;border-left:3px solid #1f6fa8;background:#f4f9fd;border-radius:7px;font-size:12.5px;line-height:1.65}
+.en-h{font-weight:700;color:#1f5c8b;margin-bottom:3px;font-size:12.5px}
+.enbox ul{margin:3px 0 0 18px;padding:0}
+.enbox li{margin:2px 0;color:#33475a}
+html[data-theme="dark"] .enbox{background:#1d2a36;border-left-color:#5b9bd5}
+html[data-theme="dark"] .en-h{color:#a8c6e0}html[data-theme="dark"] .enbox li{color:#d5e3ee}
