@@ -1392,7 +1392,7 @@
       parts.forEach(function (x) { ul.appendChild(el("li", "", esc(x))); });
       box.appendChild(ul);
     }
-    var hasStructured = notes && /\n(本页主题|本页讲什么|PPT内容|讲解|英文术语|补充讲解|读图提示)：/.test(notes);
+    var hasStructured = notes && /\n(本页主题|本页讲什么|PPT内容|讲解|英文术语|补充讲解|读图提示|考点解析)：/.test(notes);
     if (!hasStructured) { box.textContent = notes || ""; return box; }
     lines.forEach(function (line) {
       line = line.trim(); if (!line) return;
@@ -1410,6 +1410,9 @@
         box.appendChild(el("div", "note-explain", esc(line.slice(3))));
       } else if (line.indexOf("补充讲解：") === 0) {
         addHead("补充讲解");
+        box.appendChild(el("div", "note-explain", esc(line.slice(5))));
+      } else if (line.indexOf("考点解析：") === 0) {
+        addHead("考点解析");
         box.appendChild(el("div", "note-explain", esc(line.slice(5))));
       } else if (line.indexOf("逐条理解：") === 0) {
         return;
