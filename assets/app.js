@@ -1392,13 +1392,16 @@
       parts.forEach(function (x) { ul.appendChild(el("li", "", esc(x))); });
       box.appendChild(ul);
     }
-    var hasStructured = notes && /\n(本页主题|PPT内容|讲解|英文术语|补充讲解|读图提示)：/.test(notes);
+    var hasStructured = notes && /\n(本页主题|本页讲什么|PPT内容|讲解|英文术语|补充讲解|读图提示)：/.test(notes);
     if (!hasStructured) { box.textContent = notes || ""; return box; }
     lines.forEach(function (line) {
       line = line.trim(); if (!line) return;
       if (line.indexOf("本页主题：") === 0) {
         var t = el("div", "note-title", esc(line.slice(5)));
         box.appendChild(t);
+      } else if (line.indexOf("本页讲什么：") === 0) {
+        addHead("本页讲什么");
+        box.appendChild(el("div", "note-explain", esc(line.slice(6))));
       } else if (line.indexOf("PPT内容：") === 0) {
         addHead("PPT 要点");
         addList(line.slice(5), false);
