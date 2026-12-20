@@ -1488,3 +1488,22 @@ html[data-theme="dark"] .mt-book>summary{color:#8fd3d3}
 html[data-theme="dark"] .q-knowledge{background:#1b2a38;color:#b9d2e8;border-left-color:#6fb3e0}
 html[data-theme="dark"] .q-knowledge b{color:#8fc4e8}
 html[data-theme="sepia"] .q-knowledge{background:#f2e8d2;color:#4a3f2c;border-left-color:#8a6431}
+
+/* 章节测试做题记录与知识点掌握度 */
+.chapter-test-stats{margin-top:12px}
+.cts-kps{display:flex;flex-direction:column;gap:5px}
+.cts-kp{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);text-decoration:none;font-size:12px;line-height:1.5;color:var(--ink);background:#fff}
+.cts-kp:hover{background:#eef4fb}
+.cts-ok{border-left:4px solid #2e9d57;background:#f2fbf5}
+.cts-bad{border-left:4px solid #c0392b;background:#fff5f4}
+.cts-todo{border-left:4px solid #9aa8b8;background:#f8fafc}
+.cts-idx{font-weight:700;color:var(--sub);min-width:18px}
+.cts-tag{font-size:11px;color:#1f5c8b;background:#eef4fb;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.cts-state{font-weight:700;white-space:nowrap;font-size:11.5px}
+.cts-ok .cts-state{color:#1d7a43}.cts-bad .cts-state{color:#a5281c}.cts-todo .cts-state{color:#64748b}
+.cts-txt{color:var(--sub);min-width:0}
+html[data-theme="dark"] .cts-kp{background:#1f262e;color:#d7dee8;border-color:#333d49}
+html[data-theme="dark"] .cts-ok{background:#172a20;border-left-color:#5cc07a}
+html[data-theme="dark"] .cts-bad{background:#2a1c1b;border-left-color:#e0715c}
+html[data-theme="dark"] .cts-todo{background:#1a2027;border-left-color:#6b7b8e}
+html[data-theme="dark"] .cts-tag{background:#22303d;color:#9cc9eb}

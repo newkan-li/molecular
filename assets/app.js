@@ -173,6 +173,7 @@
     bumpTask("practice");
     if (typeof window.__refreshHeat === "function") window.__refreshHeat();
     if (typeof window.__refreshStats === "function") window.__refreshStats();
+    if (typeof window.__refreshChapterTestStats === "function") window.__refreshChapterTestStats();
   }
   /* 0~1 掌握度：正确率(0.6) + 复习强度(0.4) */
   function kpMastery(kp) {
@@ -1348,6 +1349,59 @@
     location.reload();
   }
 
+  var MOL_CTS_TYPES = [["mcq", "选择题"], ["judge", "判断题"], ["fill", "填空题"], ["term", "名词解释"], ["short", "简答题"], ["calc", "论述/推导/计算"]];
+  function molChapterTestStatus(cid, q, kind) {
+    if (kind === "mcq") {
+      var r = mcqStore(cid)[q.id]; if (!r || r.last == null || r.last === "") return { done: false, ok: false };
+      return { done: true, ok: String(r.last) === String(q.a || "").trim() };
+    }
+    if (kind === "judge") {
+      var r2 = judgeStore(cid)[q.id]; if (!r2 || r2.last == null || r2.last === "") return { done: false, ok: false };
+      return { done: true, ok: String(r2.last) === String(q.a || "").trim() };
+    }
+    if (kind === "fill") {
+      var r3 = fillStore(cid)[q.id]; if (!r3 || r3.last == null || r3.last === "") return { done: false, ok: false };
+      return { done: true, ok: fuzzyMatch(q.a, r3.last) };
+    }
+    var r4 = selfStore(cid)[q.id];
+    if (!r4 || !r4.state) return { done: false, ok: false };
+    return { done: true, ok: r4.state === "ok" };
+  }
+  function renderChapterTestStats(cid, ch, host) {
+    if (!host) return;
+    var rows = [], total = 0, done = 0, okN = 0, byType = {};
+    MOL_CTS_TYPES.forEach(function (t) {
+      byType[t[0]] = { label: t[1], total: 0, done: 0, ok: 0 };
+      (ch[t[0]] || []).forEach(function (q) {
+        var st = molChapterTestStatus(cid, q, t[0]);
+        total++; byType[t[0]].total++;
+        if (st.done) { done++; byType[t[0]].done++; if (st.ok) { okN++; byType[t[0]].ok++; } }
+        rows.push({ label: t[1], q: q, done: st.done, ok: st.ok });
+      });
+    });
+    var rate = done ? Math.round(okN * 100 / done) : null;
+    var html = '<h3 style="margin-top:0">📊 本章章节测试 · 做题记录与知识点掌握度</h3>' +
+      '<p><span class="pill">已做 ' + done + "/" + total + '</span>' +
+      '<span class="pill">答对 ' + okN + '</span>' +
+      '<span class="pill">答错 ' + (done - okN) + '</span>' +
+      '<span class="pill">未做 ' + (total - done) + '</span>' +
+      '<span class="pill">正确率 ' + (rate == null ? "—" : rate + "%") + '</span></p>';
+    html += '<table class="tbl"><thead><tr><th>题型</th><th>已做/总数</th><th>答对</th><th>正确率</th></tr></thead><tbody>';
+    MOL_CTS_TYPES.forEach(function (t) {
+      var b = byType[t[0]]; if (!b.total) return;
+      html += '<tr><td>' + esc(b.label) + '</td><td>' + b.done + "/" + b.total + '</td><td>' + b.ok + '</td><td>' + (b.done ? Math.round(b.ok * 100 / b.done) + "%" : "—") + '</td></tr>';
+    });
+    html += '</tbody></table><h4 style="margin:12px 0 6px;color:var(--blue)">🎯 知识点掌握度（按题）</h4><div class="cts-kps">';
+    rows.forEach(function (it, idx) {
+      var cls = it.done ? (it.ok ? "cts-ok" : "cts-bad") : "cts-todo";
+      var st = it.done ? (it.ok ? "已掌握" : "待巩固") : "未做";
+      var kp = String(it.q.knowledge || it.q.e || it.q.def || it.q.q || "").replace(/\s+/g, " ");
+      if (kp.length > 74) kp = kp.slice(0, 74) + "…";
+      html += '<a class="cts-kp ' + cls + '" href="#ut_q_' + esc(it.q.id) + '" title="' + esc(kp) + '"><span class="cts-idx">' + (idx + 1) + '</span><span class="cts-tag">' + esc(it.label) + '</span><span class="cts-state">' + st + '</span><span class="cts-txt">' + esc(kp) + '</span></a>';
+    });
+    html += '</div><p class="hint" style="margin-top:8px">点任一行可跳到该题；状态按最近一次作答统计。未做题显示“未做”。</p>';
+    host.innerHTML = html;
+  }
   function renderChapterUnitTest(cid, ch) {
     var counts = { mcq: (ch.mcq || []).length, judge: (ch.judge || []).length, fill: (ch.fill || []).length, short: (ch.short || []).length, calc: (ch.calc || []).length, term: (ch.term || []).length };
     var total = counts.mcq + counts.judge + counts.fill + counts.short + counts.calc + counts.term;
@@ -1377,6 +1431,12 @@
     var wb = el("button", "navbtn", "📕 打开本章错题本"); wb.onclick = function () { openWrongDrawer(cid, ch); }; bar.appendChild(wb);
     var top = el("a", "navbtn", "↑ 回到本章开头"); top.href = "#main"; top.style.cssText = "width:auto;display:inline-block;text-decoration:none"; bar.appendChild(top);
     sec.appendChild(bar);
+    var tshost = el("div", "statsbox chapter-test-stats");
+    tshost.id = "chapter-test-stats";
+    sec.appendChild(tshost);
+    function drawStats() { renderChapterTestStats(cid, ch, tshost); }
+    drawStats();
+    window.__refreshChapterTestStats = drawStats;
     return sec;
   }
 
