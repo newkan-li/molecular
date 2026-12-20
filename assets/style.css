@@ -1481,3 +1481,10 @@ html[data-theme="dark"] .en-h{color:#a8c6e0}html[data-theme="dark"] .enbox li{co
 .mt-book ul{margin:3px 0 0 18px;padding:0}
 html[data-theme="dark"] .mt-book{background:#1b2a2a;border-left-color:#4fb3b3;color:#d5e3ee}
 html[data-theme="dark"] .mt-book>summary{color:#8fd3d3}
+
+/* 章节测试知识点 */
+.q-knowledge{margin:5px 0 7px;padding:6px 9px;border-left:3px solid #6b8fb5;background:#f3f7fb;border-radius:0 6px 6px 0;font-size:12px;line-height:1.65;color:#28455f}
+.q-knowledge b{color:#1f5c8b}
+html[data-theme="dark"] .q-knowledge{background:#1b2a38;color:#b9d2e8;border-left-color:#6fb3e0}
+html[data-theme="dark"] .q-knowledge b{color:#8fc4e8}
+html[data-theme="sepia"] .q-knowledge{background:#f2e8d2;color:#4a3f2c;border-left-color:#8a6431}
