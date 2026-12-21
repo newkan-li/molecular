@@ -238,6 +238,9 @@
   /* fuzzy match: exact / all-token-contained / per-token similarity */
   function fuzzyMatch(expected, user) {
     if (!user || !String(user).trim()) return false;
+    if (String(expected).indexOf("|") >= 0) {
+      return String(expected).split("|").some(function (part) { return part.trim() && fuzzyMatch(part.trim(), user); });
+    }
     var e = tokens(expected), u = norm(user), ut = u.split(" ").filter(Boolean);
     if (norm(expected) === u) return true;
     if (e.length && e.every(function (t) { return u.indexOf(t) >= 0; })) return true;
@@ -889,7 +892,7 @@
         var hit = q.o.filter(function (o) { return String(o).trim().charAt(0) === String(cd).trim(); })[0];
         if (hit) cd = hit;
       }
-      return cd;
+      return String(cd).replace(/\|/g, " 或 ");
     }
     function reveal(ok) {
       var html = (ok === true ? '<span class="ok">✔ 正确，已从错题本移除</span>' : ok === false ? '<span class="no">✘ 错误，请对照答案后再做一次</span>' : '<b>参考答案</b>') +
@@ -1175,7 +1178,7 @@
         for (var i = 0; i < (q.o || []).length; i++) if (optLetter(q.o[i]) === String(q.a).trim()) return q.o[i];
         return String(q.a);
       }
-      return q.a != null ? String(q.a) : "";
+      return q.a != null ? String(q.a).replace(/\|/g, " 或 ") : "";
     }
     function analysisHTML(prefix) {
       return (prefix || "") + '<div class="cp-answerbox"><b>答案：</b>' + esc(answerText()) +
