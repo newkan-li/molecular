@@ -1592,6 +1592,15 @@
   };
 
   function renderEnglishTerms(cid, s) {
+    if (["ch06c", "ch07", "ch08", "ch09"].indexOf(cid) >= 0) {
+      var ts = (s && s.terms) || [];
+      if (!ts.length) return null;
+      var nbox = el("div", "enbox");
+      nbox.innerHTML = '<div class="en-h">🔤 本页英文术语</div><ul>' + ts.slice(0, 4).map(function (g) {
+        return '<li><b>' + esc(g.en || "") + '</b> — ' + esc(g.t || "") + '：' + esc(g.d || "") + '</li>';
+      }).join("") + '</ul>';
+      return nbox;
+    }
     var gs = (window.GLOSSARY || []).filter(function (g) { return g.ch === cid; });
     var hay = (s.title || "") + " " + (s.notes || "") + " " + (s.points || []).join(" ");
     var hits = [];
