@@ -879,6 +879,14 @@
     var item = el("div", "wb-entry");
     item.innerHTML = '<div class="wq">' + esc(e.q) + '<span class="pill">' + esc(e.type) + "</span>" +
       (e.cause ? '<span class="cause-tag">' + esc((CAUSES.filter(function (c) { return c[0] === e.cause; })[0] || ["", "其他"])[1]) + "</span>" : "") + "</div>";
+    var kp = q && q.kp ? q.kp : "";
+    var knowledge = q ? (q.knowledge || q.e || "") : "";
+    if (knowledge || kp) {
+      var kbox = el("div", "q-knowledge");
+      kbox.innerHTML = (knowledge ? '<b>🎯 本题考查知识点：</b>' + esc(String(knowledge).replace(/\s+/g, " ").trim()) : "") +
+        (kp ? ' <a class="ppt-link" href="' + (document.body.dataset.page === "wrong" ? cid + ".html" : "") + '#s_' + esc(kp) + '">📽 回到对应PPT页</a>' : "");
+      item.appendChild(kbox);
+    }
     var act = el("div", "act");
     var br = el("button", "", "重做本题");
     var bm = el("button", "", "标记已掌握");
@@ -1394,7 +1402,33 @@
       var b = byType[t[0]]; if (!b.total) return;
       html += '<tr><td>' + esc(b.label) + '</td><td>' + b.done + "/" + b.total + '</td><td>' + b.ok + '</td><td>' + (b.done ? Math.round(b.ok * 100 / b.done) + "%" : "—") + '</td></tr>';
     });
-    html += '</tbody></table><h4 style="margin:12px 0 6px;color:var(--blue)">🎯 知识点掌握度（按题）</h4><div class="cts-kps">';
+    html += '</tbody></table>';
+    var modStat = {};
+    rows.forEach(function (it) {
+      var kp = it.q && it.q.kp; if (!kp) return;
+      var mt = String(kp).match(/_s(\d+)_/); if (!mt) return;
+      var mi = mt[1]; if (!modStat[mi]) modStat[mi] = { total: 0, done: 0, ok: 0 };
+      modStat[mi].total++; if (it.done) { modStat[mi].done++; if (it.ok) modStat[mi].ok++; }
+    });
+    var weak = [];
+    (ch.modules || []).forEach(function (m) {
+      var st = modStat[m.i]; if (!st || !st.done) return;
+      var acc = st.ok / st.done;
+      if (st.ok < st.done) weak.push({ m: m, st: st, acc: acc });
+    });
+    weak.sort(function (a, b) { return a.acc - b.acc; });
+    html += '<h4 style="margin:12px 0 6px;color:var(--blue)">🩺 薄弱模块诊断</h4>';
+    if (!weak.length) {
+      html += '<p class="hint">' + (done ? '当前已做题目没有明显薄弱模块，继续保持。' : '完成本章测试后，这里会自动指出薄弱模块和应回看的 PPT 页。') + '</p>';
+    } else {
+      html += '<div class="statsbox" style="margin:6px 0 10px">' + weak.slice(0, 3).map(function (w) {
+        var ss = w.m.slides || []; var p1 = ss[0] ? ss[0].page : ""; var p2 = ss.length ? ss[ss.length - 1].page : "";
+        var acc = Math.round(w.acc * 100);
+        return '<div style="margin:4px 0"><b>' + esc(w.m.name) + '</b>：已做 ' + w.st.done + '/' + w.st.total + '，正确率 ' + acc + '% ' +
+          '<a class="ppt-link" href="#m' + esc(w.m.i) + '">去回看模块（p' + esc(p1) + '–' + esc(p2) + '）→</a></div>';
+      }).join("") + '<p class="hint">优先回看正确率最低的模块，再做本章错题。</p></div>';
+    }
+    html += '<h4 style="margin:12px 0 6px;color:var(--blue)">🎯 知识点掌握度（按题）</h4><div class="cts-kps">';
     rows.forEach(function (it, idx) {
       var cls = it.done ? (it.ok ? "cts-ok" : "cts-bad") : "cts-todo";
       var st = it.done ? (it.ok ? "已掌握" : "待巩固") : "未做";
@@ -1489,6 +1523,15 @@
         box.appendChild(el("div", "note-explain", esc(line.slice(5))));
       } else if (line.indexOf("逐条理解：") === 0) {
         return;
+      } else if (line.indexOf("机制流程：") === 0) {
+        addHead("机制流程");
+        var fbox = el("div", "flow-chart");
+        fbox.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0";
+        line.slice(5).split("→").forEach(function (part, i) {
+          if (i) { var ar = el("span", "", "→"); ar.style.cssText = "color:var(--blue);font-weight:700"; fbox.appendChild(ar); }
+          var st = el("span", "", part.trim()); st.style.cssText = "background:var(--soft,#eef5fb);border:1px solid var(--line,#d6e2ee);border-radius:8px;padding:5px 8px;line-height:1.35"; fbox.appendChild(st);
+        });
+        box.appendChild(fbox);
       } else if (line.indexOf("英文术语：") === 0) {
         addHead("英文术语 / 缩写");
         var chips = el("div", "term-chips");
@@ -1666,6 +1709,16 @@
     var hero = el("div", "hero");
     hero.innerHTML = "<h1>" + esc(ch.title) + '</h1><div class="tag">' + esc(ch.sub2 || "") + " ｜ 概念逐页 + 全题型练习 + 错题本 + 手写</div>";
     main.appendChild(hero);
+    if (ch.guide) {
+      var gb = el("div", "statsbox guidebox");
+      gb.innerHTML = '<h3 style="margin:0 0 6px">🧭 本章学习路线图</h3>' +
+        '<p><b>先修：</b>' + esc(ch.guide.prereq || "") + '</p>' +
+        '<p><b>本章主线：</b>' + esc(ch.guide.goal || "") + '</p>' +
+        '<p><b>学习路线：</b>' + (ch.guide.route || []).map(function (x, i) { return (i ? " → " : "") + esc(x); }).join("") + '</p>' +
+        '<p><b>学完应能：</b>' + (ch.guide.core || []).map(function (x) { return "• " + esc(x); }).join("　") + '</p>' +
+        '<p class="hint">建议顺序：先看 PPT 图 → 读“本页讲什么/机制流程” → 做本页自测 → 章末测试 → 错题回看。' + esc(ch.guide.howTo || "") + '</p>';
+      main.appendChild(gb);
+    }
     var vpanel = renderVideoPanel(cid); if (vpanel) main.appendChild(vpanel);
 
     if (ch.preview) {
@@ -2140,6 +2193,7 @@
       '<div class="ex-row"><b>题量：</b><select id="exCount"><option>10</option><option selected>20</option><option>30</option><option>50</option></select>' +
       '<b>时间：</b><select id="exMin"><option value="15">15 分钟</option><option value="30" selected>30 分钟</option><option value="60">60 分钟</option><option value="120">120 分钟</option></select>' +
       '<button id="exFull" class="navbtn" style="width:auto;margin:0;background:#c0392b;border-color:#c0392b">📄 802 整套模拟</button>' +
+      '<button id="exWeekly" class="navbtn" style="width:auto;margin:0">🗓 每周 20 题混合小测</button>' +
       '<button id="exStart" class="navbtn" style="width:auto;margin:0">开始测验</button></div>';
     var timer = null, remain = 0, current = [];
     function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -2207,6 +2261,8 @@
     document.getElementById("exFull").onclick = function () {
       start({ minutes: 180, counts: { term: 5, fill: 10, mcq: 15, judge: 10, short: 3, calc: 2 } });
     };
+    var exW = document.getElementById("exWeekly");
+    if (exW) exW.onclick = function () { start({ minutes: 20, counts: { mcq: 8, judge: 4, fill: 4, short: 2, calc: 1, term: 1 } }); };
   }
 
   /* ================= review page (spaced repetition) ================= */
