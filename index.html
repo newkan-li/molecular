@@ -46,8 +46,8 @@ body.locked{overflow:hidden}
   <div class="navrow"><a class="navbtn" href="videos.html">🎬 微课视频</a><a class="navbtn" href="textbook.html">📚 教材对照表</a><a class="navbtn" href="glossary.html">📖 术语表</a><a class="navbtn" href="exam.html">📝 模拟测验</a></div>
 
   <div class="notice" style="background:#fff8e8;border-color:#f0d9a8;color:#5a4a1a">
-    <b>📚 当前覆盖范围：</b>第一章 绪论、第二章 染色体与DNA、第三章 DNA的复制、<b>第四章 分子生物学方法（一）</b>（分子分离 · 杂交 · PCR · 克隆 · 表达 · 基因操作 · 组学）。<br>
-    <b>⏳ 待更新：</b>分子生物学方法（二）、从DNA到RNA（转录）、从mRNA到蛋白质（翻译）、基因表达调控等后续章节，待老师发送课件后陆续补充。
+    <b>📚 当前覆盖范围：</b>第一章 绪论、第二章 染色体与DNA、第三章 DNA的复制、第四章 分子生物学方法（一）、第五章 原核转录及其调控、第六章 真核转录及其调控（一/二/三）、第七章 染色质结构与基因转录、第八章 RNA加工和转录后调控、第九章 蛋白质合成及翻译。<br>
+    <b>⏳ 待更新：</b>第四章 分子生物学方法（二）等后续内容，待老师发送课件后陆续补充。
   </div>
 
   <div class="notice">
@@ -104,7 +104,7 @@ body.locked{overflow:hidden}
   var ITER=600000;
   var DK_B64="VUGyrNYenPHqT05Ww59WiZTFJrlZyCfkCJENMmUpQhM=";
   var KEY="mb_auth";
-  var V="20261120fix85";
+  var V="20261120fix86";
   var gate=document.getElementById("gate");
   var loading=false;
   function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
@@ -120,7 +120,7 @@ body.locked{overflow:hidden}
     if(loading) return; loading=true;
     var btn=document.getElementById("gatebtn"),err=document.getElementById("gateerr");
     btn.disabled=true;btn.textContent="加载课程…";err.textContent="验证成功，正在加载课程数据…";
-    var data=["data/manifest.js","data/ch01.js","data/ch02.js","data/ch03.js","data/ch04.js","data/ch05.js","data/ch05b.js","data/ch06.js","data/ch06b.js","data/glossary.js"];
+    var data=["data/manifest.js","data/ch01.js","data/ch02.js","data/ch03.js","data/ch04.js","data/ch05.js","data/ch05b.js","data/ch06.js","data/ch06b.js","data/ch06c.js","data/ch07.js","data/ch08.js","data/ch09.js","data/glossary.js"];
     Promise.all(data.map(function(x){return loadScript(x+"?v="+V);}))
       .then(function(){return loadScript("assets/app.js?v="+V);})
       .then(function(){ if(window.CELL_BOOT) window.CELL_BOOT(); unlock(); })
