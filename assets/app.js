@@ -1592,8 +1592,8 @@
   };
 
   function renderEnglishTerms(cid, s) {
-    if (["ch06c", "ch07", "ch08", "ch09"].indexOf(cid) >= 0) {
-      var ts = (s && s.terms) || [];
+    if (s && Array.isArray(s.terms)) {
+      var ts = s.terms;
       if (!ts.length) return null;
       var nbox = el("div", "enbox");
       nbox.innerHTML = '<div class="en-h">🔤 本页英文术语</div><ul>' + ts.slice(0, 4).map(function (g) {
