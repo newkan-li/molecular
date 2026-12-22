@@ -2461,7 +2461,6 @@
   }
   function sendDailyReport() {
     var text = dailyReportText();
-    if (!dailyReportData().rows.length) { alert("今天还没有阅读/做题记录，先学习后再发送。"); return; }
     var subject = "分子生物学今日学习统计 " + todayStr();
     var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
     window.location.href = url;
