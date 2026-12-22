@@ -2602,7 +2602,7 @@
     var rep = el("div", "statsbox");
     rep.style.marginTop = "12px";
     rep.innerHTML = '<h3 style="margin:0 0 6px">📧 今日模块统计</h3>' +
-      '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。</p>' +
+      '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。老师若启用 GitHub Actions：下载 JSON 后上传到仓库 reports/ 并 push，Actions 会自动生成图表并发到两个邮箱。</p>' +
       '<pre style="white-space:pre-wrap;line-height:1.55;margin:6px 0">' + esc(dailyReportText()) + '</pre>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonMail">📤 发送JSON+图表</button>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonFile">📥 下载JSON文件</button>' +
