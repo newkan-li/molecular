@@ -2442,12 +2442,12 @@
   function dailyReportText() {
     var d = dailyReportData();
     var lines = ["分子生物学今日学习统计", "日期：" + d.date, ""];
+    lines.push("今日合计：阅读 " + d.totals.read + " 页；本页自测 " + d.totals.page + " 题（对 " + d.totals.pageOk + "）；章末测试 " + d.totals.test + " 题（对 " + d.totals.testOk + "）。");
+    lines.push("");
     if (!d.rows.length) {
       lines.push("今日暂无阅读/做题记录。");
       return lines.join("\n");
     }
-    lines.push("今日合计：阅读 " + d.totals.read + " 页；本页自测 " + d.totals.page + " 题（对 " + d.totals.pageOk + "）；章末测试 " + d.totals.test + " 题（对 " + d.totals.testOk + "）。");
-    lines.push("");
     var last = "";
     d.rows.forEach(function (r) {
       if (r.chapter !== last) { lines.push("【" + r.chapter + "】"); last = r.chapter; }
@@ -2459,10 +2459,22 @@
     });
     return lines.join("\n");
   }
+  function downloadDailyReport() {
+    var text = dailyReportText();
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "分子生物学今日学习统计-" + todayStr() + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
   function sendDailyReport() {
     var text = dailyReportText();
+    try { downloadDailyReport(); } catch (e) { }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text); } catch (e) { }
     var subject = "分子生物学今日学习统计 " + todayStr();
-    var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+    var body = text.replace(/\n/g, "\r\n");
+    var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     window.location.href = url;
   }
   function copyDailyReport() {
@@ -2503,10 +2515,12 @@
       '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。</p>' +
       '<pre style="white-space:pre-wrap;line-height:1.55;margin:6px 0">' + esc(dailyReportText()) + '</pre>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyMail">📧 发送到老师邮箱</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyFile">📥 下载统计文件</button>' +
       '<button class="navbtn" style="width:auto;margin:0" id="dailyCopy">📋 复制统计</button>';
     host.appendChild(rep);
-    var dm = document.getElementById("dailyMail"), dc = document.getElementById("dailyCopy");
+    var dm = document.getElementById("dailyMail"), df = document.getElementById("dailyFile"), dc = document.getElementById("dailyCopy");
     if (dm) dm.onclick = sendDailyReport;
+    if (df) df.onclick = downloadDailyReport;
     if (dc) dc.onclick = copyDailyReport;
   }
 
