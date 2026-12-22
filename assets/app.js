@@ -13,6 +13,8 @@
   ];
   var PREFIX = "molbio_";
   var CHAPTER_TEST_MODE = false;
+  var DAYLOG_KEY = PREFIX + "daylog";
+  var REPORT_MAIL = "1719215144@qq.com,lyhkarlisgodaurora@outlook.com";
 
   /* ---------- storage ---------- */
   function jget(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
@@ -185,6 +187,32 @@
   }
 
   function todayStr(d) { d = d || new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function moduleOfQ(q) {
+    if (!q) return null;
+    if (q.modI != null) return String(q.modI);
+    var m = String(q.kp || "").match(/_s(\d+)_/);
+    return m ? m[1] : null;
+  }
+  function moduleOfKp(kp) {
+    var m = String(kp || "").match(/_s(\d+)_/);
+    return m ? m[1] : null;
+  }
+  function dayLog() { return jget(DAYLOG_KEY, {}); }
+  function logDay(cid, mi, kind, ok) {
+    if (mi == null) return;
+    mi = String(mi);
+    var all = dayLog(), t = todayStr();
+    if (!all[t]) all[t] = { chapters: {} };
+    var cs = all[t].chapters;
+    if (!cs[cid]) cs[cid] = { modules: {} };
+    var mods = cs[cid].modules;
+    if (!mods[mi]) mods[mi] = { read: 0, page: 0, pageOk: 0, test: 0, testOk: 0 };
+    var rec = mods[mi];
+    if (kind === "read") rec.read++;
+    else if (kind === "page") { rec.page++; if (ok) rec.pageOk++; }
+    else if (kind === "test") { rec.test++; if (ok) rec.testOk++; }
+    jset(DAYLOG_KEY, all);
+  }
   function bumpTask(kind) {
     var all = jget(TASK_KEY, {}), t = todayStr();
     if (!all[t]) all[t] = { read: 0, review: 0, practice: 0 };
@@ -511,6 +539,7 @@
       clearWrong(cid, q.id);
     }
     kpRecord(q.kp, ok);
+    logDay(cid, moduleOfQ(q), "test", ok);
     if (!ok) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
   }
 
@@ -563,6 +592,7 @@
     if (!ok) addWrong(cid, { id: q.id, type: "judge", q: q.q, correct: correct, chosen: chosen, cause: "", ts: Date.now() });
     else clearWrong(cid, q.id);
     kpRecord(q.kp, ok);
+    logDay(cid, moduleOfQ(q), "test", ok);
     if (!ok) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
   }
 
@@ -737,6 +767,7 @@
       cb.style.display = ok ? "none" : "flex";
       if (ok) { clearWrong(cid, q.id); } else { addWrong(cid, { id: q.id, type: "fill", q: q.q, correct: q.a, chosen: inp.value, cause: "", ts: Date.now() }); }
       kpRecord(q.kp, ok);
+      logDay(cid, moduleOfQ(q), "test", ok);
       if (!ok) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
     };
     bChk.onclick = box._check;
@@ -808,6 +839,7 @@
         addWrong(cid, { id: q.id, type: kind, q: (kind === "term" ? q.term : q.q), correct: (kind === "term" ? q.def : (kind === "calc" ? (q.a || q.steps) : q.a)), chosen: "(自评不会)", cause: "", ts: Date.now() });
       } else { clearWrong(cid, q.id); }
       kpRecord(q.kp, state === "ok");
+      logDay(cid, moduleOfQ(q), "test", state === "ok");
       if (state === "no") srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
     }
     bOk.onclick = function () { mark("ok"); };
@@ -1196,6 +1228,7 @@
       if (done) return; done = true;
       kpRecord(kp, correct);
       ckRecord(cid, kp || ("ck_" + Date.now()), correct, chosenVal);
+      logDay(cid, moduleOfKp(kp), "page", correct);
       if (!correct) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
       if (opts) {
         Array.prototype.forEach.call(opts.children, function (b) {
@@ -1691,6 +1724,7 @@
     var tools = el("div", "navbtns");
     function tb(label, fn) { var b = el("button", "navbtn", label); b.onclick = fn; tools.appendChild(b); }
     tb("📕 本章错题本", function () { openWrongDrawer(cid, ch); });
+    tb("📧 发送今日统计", function () { sendDailyReport(); });
     tb("📋 交卷判分", function () { mGradeAll(cid); });
     tb("📊 学习统计", function () { renderStats(cid, ch, document.getElementById("statsbox")); document.getElementById("statsbox").scrollIntoView({ behavior: "smooth" }); });
     tb("💾 数据备份", function () { backupChapter(cid); });
@@ -1810,6 +1844,7 @@
           seen[key] = seen[key] ? 0 : 1; jset(skey(cid, "seen"), seen);
           if (seen[key]) {
             bumpTask("read");
+            logDay(cid, m.i, "read", true);
             if (!srsGet(key)) srsRate(key, 2);   // 首次标记已读 → 安排首次复习
           }
           card.classList.toggle("done", !!seen[key]); db.classList.toggle("on", !!seen[key]);
@@ -2381,6 +2416,64 @@
     render();
   }
 
+  function dailyReportData() {
+    var day = dayLog()[todayStr()] || { chapters: {} };
+    var rows = [], totals = { read: 0, page: 0, pageOk: 0, test: 0, testOk: 0 };
+    (window.MANIFEST || []).forEach(function (m) {
+      var cd = day.chapters && day.chapters[m.id]; if (!cd || !cd.modules) return;
+      var ch = window.CHAPTERS[m.id];
+      Object.keys(cd.modules).sort(function (a, b) { return (+a) - (+b); }).forEach(function (mi) {
+        var r = cd.modules[mi];
+        if (!r || (!r.read && !r.page && !r.test)) return;
+        var mod = ch && ch.modules && ch.modules[+mi];
+        var row = {
+          cid: m.id, chapter: (ch && ch.title) || (m.title || m.id),
+          module: (mod && mod.name) || ("模块" + (+mi + 1)),
+          read: r.read || 0, page: r.page || 0, pageOk: r.pageOk || 0,
+          test: r.test || 0, testOk: r.testOk || 0
+        };
+        rows.push(row);
+        totals.read += row.read; totals.page += row.page; totals.pageOk += row.pageOk;
+        totals.test += row.test; totals.testOk += row.testOk;
+      });
+    });
+    return { date: todayStr(), rows: rows, totals: totals };
+  }
+  function dailyReportText() {
+    var d = dailyReportData();
+    var lines = ["分子生物学今日学习统计", "日期：" + d.date, ""];
+    if (!d.rows.length) {
+      lines.push("今日暂无阅读/做题记录。");
+      return lines.join("\n");
+    }
+    lines.push("今日合计：阅读 " + d.totals.read + " 页；本页自测 " + d.totals.page + " 题（对 " + d.totals.pageOk + "）；章末测试 " + d.totals.test + " 题（对 " + d.totals.testOk + "）。");
+    lines.push("");
+    var last = "";
+    d.rows.forEach(function (r) {
+      if (r.chapter !== last) { lines.push("【" + r.chapter + "】"); last = r.chapter; }
+      var bits = [];
+      if (r.read) bits.push("阅读 " + r.read + " 页");
+      if (r.page) bits.push("本页自测 " + r.page + " 题（对 " + r.pageOk + "）");
+      if (r.test) bits.push("章末测试 " + r.test + " 题（对 " + r.testOk + "，" + Math.round(r.testOk * 100 / r.test) + "%）");
+      lines.push("- " + r.module + "：" + bits.join("；"));
+    });
+    return lines.join("\n");
+  }
+  function sendDailyReport() {
+    var text = dailyReportText();
+    if (!dailyReportData().rows.length) { alert("今天还没有阅读/做题记录，先学习后再发送。"); return; }
+    var subject = "分子生物学今日学习统计 " + todayStr();
+    var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+    window.location.href = url;
+  }
+  function copyDailyReport() {
+    var text = dailyReportText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { alert("今日统计已复制。"); }, function () { });
+    } else {
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("今日统计已复制。");
+    }
+  }
   function renderDashboard() {
     var host = document.getElementById("dashbody"); if (!host) return;
     var due = srsDue().length, task = taskState(), streak = streakCount();
@@ -2405,6 +2498,17 @@
       '<div class="dcell"><a href="review.html"><b>' + confN + '</b><span>待问/不懂</span></a></div>' +
       '<div class="dcell"><b>' + mastered + "/" + total + '</b><span>已掌握知识点</span></div>' +
       '</div>';
+    var rep = el("div", "statsbox");
+    rep.style.marginTop = "12px";
+    rep.innerHTML = '<h3 style="margin:0 0 6px">📧 今日模块统计</h3>' +
+      '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。</p>' +
+      '<pre style="white-space:pre-wrap;line-height:1.55;margin:6px 0">' + esc(dailyReportText()) + '</pre>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyMail">📧 发送到老师邮箱</button>' +
+      '<button class="navbtn" style="width:auto;margin:0" id="dailyCopy">📋 复制统计</button>';
+    host.appendChild(rep);
+    var dm = document.getElementById("dailyMail"), dc = document.getElementById("dailyCopy");
+    if (dm) dm.onclick = sendDailyReport;
+    if (dc) dc.onclick = copyDailyReport;
   }
 
   /* ---------- 学习计划 / 提醒 ---------- */
