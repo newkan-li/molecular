@@ -2501,22 +2501,79 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     return a.download;
   }
+  function buildDailyChartFile() {
+    return new Promise(function (resolve) {
+      try {
+        var d = dailyReportData();
+        var rows = d.rows || [];
+        var W = 1240, rowH = 34, topH = 150, bottomH = 50;
+        var H = Math.max(520, topH + Math.min(rows.length, 26) * rowH + bottomH + (rows.length > 26 ? 24 : 0));
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1f5c8b"; ctx.font = "bold 36px sans-serif";
+        ctx.fillText("分子生物学今日学习统计", 42, 56);
+        ctx.fillStyle = "#334"; ctx.font = "20px sans-serif";
+        ctx.fillText("日期：" + d.date, 44, 92);
+        ctx.fillText("今日合计：阅读 " + d.totals.read + " 页；本页自测 " + d.totals.page + " 题（对 " + d.totals.pageOk + "）；章末测试 " + d.totals.test + " 题（对 " + d.totals.testOk + "）", 44, 124);
+        if (!rows.length) {
+          ctx.fillStyle = "#666"; ctx.font = "22px sans-serif";
+          ctx.fillText("今日暂无阅读/做题记录（以下为 0 统计）。", 44, 190);
+          cv.toBlob(function (blob) { resolve(blob ? new File([blob], "分子生物学今日做题图表-" + todayStr() + ".png", { type: "image/png" }) : null); }, "image/png");
+          return;
+        }
+        var y = topH;
+        ctx.font = "16px sans-serif"; ctx.fillStyle = "#888";
+        ctx.fillText("章节 / 模块", 42, y - 8); ctx.fillText("阅读", 700, y - 8); ctx.fillText("本页自测", 790, y - 8); ctx.fillText("章末测试", 910, y - 8); ctx.fillText("正确率", 1050, y - 8);
+        rows.slice(0, 26).forEach(function (r, i) {
+          if (i % 2 === 0) { ctx.fillStyle = "#f6f9fc"; ctx.fillRect(36, y, W - 72, rowH - 2); }
+          var label = "[" + r.cid + "] " + r.module;
+          if (label.length > 34) label = label.slice(0, 33) + "…";
+          ctx.fillStyle = "#233"; ctx.font = "15px sans-serif"; ctx.fillText(label, 42, y + 22);
+          ctx.fillStyle = "#334"; ctx.font = "15px sans-serif";
+          ctx.fillText(String(r.read || 0), 706, y + 22);
+          ctx.fillText((r.page || 0) + " (" + (r.pageOk || 0) + ")", 790, y + 22);
+          ctx.fillText((r.test || 0) + " (" + (r.testOk || 0) + ")", 910, y + 22);
+          var den = r.test || r.page || 0, num = r.test ? r.testOk : r.pageOk;
+          var pct = den ? Math.round(num * 100 / den) : 0;
+          ctx.fillStyle = "#e5edf5"; ctx.fillRect(1020, y + 9, 150, 13);
+          ctx.fillStyle = pct >= 80 ? "#2e8b57" : pct >= 60 ? "#d99a1a" : "#c0392b";
+          ctx.fillRect(1020, y + 9, Math.round(150 * pct / 100), 13);
+          ctx.fillStyle = "#233"; ctx.font = "14px sans-serif"; ctx.fillText(pct + "%", 1178, y + 22);
+          y += rowH;
+        });
+        if (rows.length > 26) { ctx.fillStyle = "#888"; ctx.font = "14px sans-serif"; ctx.fillText("其余模块略，完整明细见 JSON 文件。", 42, H - 22); }
+        cv.toBlob(function (blob) { resolve(blob ? new File([blob], "分子生物学今日做题图表-" + todayStr() + ".png", { type: "image/png" }) : null); }, "image/png");
+      } catch (e) { resolve(null); }
+    });
+  }
+  function downloadFileObject(file) {
+    if (!file) return;
+    var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function downloadDailyChartPNG() { buildDailyChartFile().then(function (f) { if (f) downloadFileObject(f); }); }
   function sendDailyJSON() {
     var jsonText = JSON.stringify(dailyReportJSON(), null, 2);
     var fileName = "分子生物学今日做题记录-" + todayStr() + ".json";
-    try {
-      var file = new File([jsonText], fileName, { type: "application/json" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: fileName, text: "分子生物学今日做题记录 JSON" }).then(function () { }, function () { });
-        return;
-      }
-    } catch (e) { }
-    try { downloadDailyJSON(); } catch (e) { }
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(jsonText); } catch (e) { }
-    var subject = "分子生物学今日做题记录 JSON " + todayStr();
-    var body = "JSON 文件已自动下载：" + fileName + "（请作为附件添加到邮件）。\r\n\r\n摘要：\r\n" + dailyReportText().replace(/\n/g, "\r\n");
-    var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    window.location.href = url;
+    var jsonFile = new File([jsonText], fileName, { type: "application/json" });
+    buildDailyChartFile().then(function (chartFile) {
+      var files = [jsonFile]; if (chartFile) files.push(chartFile);
+      try {
+        if (navigator.canShare && navigator.canShare({ files: files })) {
+          navigator.share({ files: files, title: "分子生物学今日做题记录（JSON+图表）", text: "今日模块统计 JSON + 图表报告" }).then(function () { }, function () { });
+          return;
+        }
+      } catch (e) { }
+      try { downloadFileObject(jsonFile); } catch (e) { }
+      if (chartFile) try { downloadFileObject(chartFile); } catch (e) { }
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(jsonText); } catch (e) { }
+      var subject = "分子生物学今日做题记录（JSON+图表） " + todayStr();
+      var body = "已自动下载附件文件：\r\n- " + fileName + "\r\n" + (chartFile ? "- " + chartFile.name + "\r\n" : "") + "\r\n请把下载的文件作为附件添加到邮件。\r\n\r\n摘要：\r\n" + dailyReportText().replace(/\n/g, "\r\n");
+      var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      window.location.href = url;
+    });
   }
   function renderDashboard() {
     var host = document.getElementById("dashbody"); if (!host) return;
@@ -2547,19 +2604,21 @@
     rep.innerHTML = '<h3 style="margin:0 0 6px">📧 今日模块统计</h3>' +
       '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。</p>' +
       '<pre style="white-space:pre-wrap;line-height:1.55;margin:6px 0">' + esc(dailyReportText()) + '</pre>' +
-      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonMail">📤 发送JSON做题记录</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonMail">📤 发送JSON+图表</button>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonFile">📥 下载JSON文件</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyChart">📊 下载图表PNG</button>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyMail">📧 发送文字统计</button>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyFile">📥 下载统计txt</button>' +
       '<button class="navbtn" style="width:auto;margin:0" id="dailyCopy">📋 复制统计</button>';
     host.appendChild(rep);
     var dm = document.getElementById("dailyMail"), df = document.getElementById("dailyFile"), dc = document.getElementById("dailyCopy"),
-        djm = document.getElementById("dailyJsonMail"), djf = document.getElementById("dailyJsonFile");
+        djm = document.getElementById("dailyJsonMail"), djf = document.getElementById("dailyJsonFile"), dch = document.getElementById("dailyChart");
     if (dm) dm.onclick = sendDailyReport;
     if (df) df.onclick = downloadDailyReport;
     if (dc) dc.onclick = copyDailyReport;
     if (djm) djm.onclick = sendDailyJSON;
     if (djf) djf.onclick = downloadDailyJSON;
+    if (dch) dch.onclick = downloadDailyChartPNG;
   }
 
   /* ---------- 学习计划 / 提醒 ---------- */
