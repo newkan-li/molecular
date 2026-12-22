@@ -198,7 +198,7 @@
     return m ? m[1] : null;
   }
   function dayLog() { return jget(DAYLOG_KEY, {}); }
-  function logDay(cid, mi, kind, ok) {
+  function logDay(cid, mi, kind, ok, qid) {
     if (mi == null) return;
     mi = String(mi);
     var all = dayLog(), t = todayStr();
@@ -206,11 +206,13 @@
     var cs = all[t].chapters;
     if (!cs[cid]) cs[cid] = { modules: {} };
     var mods = cs[cid].modules;
-    if (!mods[mi]) mods[mi] = { read: 0, page: 0, pageOk: 0, test: 0, testOk: 0 };
+    if (!mods[mi]) mods[mi] = { read: 0, page: 0, pageOk: 0, test: 0, testOk: 0, items: [] };
     var rec = mods[mi];
+    if (!rec.items) rec.items = [];
     if (kind === "read") rec.read++;
     else if (kind === "page") { rec.page++; if (ok) rec.pageOk++; }
     else if (kind === "test") { rec.test++; if (ok) rec.testOk++; }
+    rec.items.push({ ts: Date.now(), kind: kind, ok: !!ok, qid: qid || "" });
     jset(DAYLOG_KEY, all);
   }
   function bumpTask(kind) {
@@ -539,7 +541,7 @@
       clearWrong(cid, q.id);
     }
     kpRecord(q.kp, ok);
-    logDay(cid, moduleOfQ(q), "test", ok);
+    logDay(cid, moduleOfQ(q), "test", ok, q.id);
     if (!ok) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
   }
 
@@ -592,7 +594,7 @@
     if (!ok) addWrong(cid, { id: q.id, type: "judge", q: q.q, correct: correct, chosen: chosen, cause: "", ts: Date.now() });
     else clearWrong(cid, q.id);
     kpRecord(q.kp, ok);
-    logDay(cid, moduleOfQ(q), "test", ok);
+    logDay(cid, moduleOfQ(q), "test", ok, q.id);
     if (!ok) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
   }
 
@@ -767,7 +769,7 @@
       cb.style.display = ok ? "none" : "flex";
       if (ok) { clearWrong(cid, q.id); } else { addWrong(cid, { id: q.id, type: "fill", q: q.q, correct: q.a, chosen: inp.value, cause: "", ts: Date.now() }); }
       kpRecord(q.kp, ok);
-      logDay(cid, moduleOfQ(q), "test", ok);
+      logDay(cid, moduleOfQ(q), "test", ok, q.id);
       if (!ok) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
     };
     bChk.onclick = box._check;
@@ -839,7 +841,7 @@
         addWrong(cid, { id: q.id, type: kind, q: (kind === "term" ? q.term : q.q), correct: (kind === "term" ? q.def : (kind === "calc" ? (q.a || q.steps) : q.a)), chosen: "(自评不会)", cause: "", ts: Date.now() });
       } else { clearWrong(cid, q.id); }
       kpRecord(q.kp, state === "ok");
-      logDay(cid, moduleOfQ(q), "test", state === "ok");
+      logDay(cid, moduleOfQ(q), "test", state === "ok", q.id);
       if (state === "no") srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
     }
     bOk.onclick = function () { mark("ok"); };
@@ -1228,7 +1230,7 @@
       if (done) return; done = true;
       kpRecord(kp, correct);
       ckRecord(cid, kp || ("ck_" + Date.now()), correct, chosenVal);
-      logDay(cid, moduleOfKp(kp), "page", correct);
+      logDay(cid, moduleOfKp(kp), "page", correct, kp);
       if (!correct) srsRate(q.id, 0); else if (srsGet(q.id)) srsRate(q.id, 2);
       if (opts) {
         Array.prototype.forEach.call(opts.children, function (b) {
@@ -1844,7 +1846,7 @@
           seen[key] = seen[key] ? 0 : 1; jset(skey(cid, "seen"), seen);
           if (seen[key]) {
             bumpTask("read");
-            logDay(cid, m.i, "read", true);
+            logDay(cid, m.i, "read", true, key);
             if (!srsGet(key)) srsRate(key, 2);   // 首次标记已读 → 安排首次复习
           }
           card.classList.toggle("done", !!seen[key]); db.classList.toggle("on", !!seen[key]);
@@ -2430,7 +2432,7 @@
           cid: m.id, chapter: (ch && ch.title) || (m.title || m.id),
           module: (mod && mod.name) || ("模块" + (+mi + 1)),
           read: r.read || 0, page: r.page || 0, pageOk: r.pageOk || 0,
-          test: r.test || 0, testOk: r.testOk || 0
+          test: r.test || 0, testOk: r.testOk || 0, items: r.items || []
         };
         rows.push(row);
         totals.read += row.read; totals.page += row.page; totals.pageOk += row.pageOk;
@@ -2485,6 +2487,37 @@
       var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("今日统计已复制。");
     }
   }
+  function dailyReportJSON() {
+    var d = dailyReportData();
+    return { date: d.date, totals: d.totals, modules: d.rows, generatedAt: new Date().toISOString() };
+  }
+  function downloadDailyJSON() {
+    var data = dailyReportJSON();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "分子生物学今日做题记录-" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return a.download;
+  }
+  function sendDailyJSON() {
+    var jsonText = JSON.stringify(dailyReportJSON(), null, 2);
+    var fileName = "分子生物学今日做题记录-" + todayStr() + ".json";
+    try {
+      var file = new File([jsonText], fileName, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: fileName, text: "分子生物学今日做题记录 JSON" }).then(function () { }, function () { });
+        return;
+      }
+    } catch (e) { }
+    try { downloadDailyJSON(); } catch (e) { }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(jsonText); } catch (e) { }
+    var subject = "分子生物学今日做题记录 JSON " + todayStr();
+    var body = "JSON 文件已自动下载：" + fileName + "（请作为附件添加到邮件）。\r\n\r\n摘要：\r\n" + dailyReportText().replace(/\n/g, "\r\n");
+    var url = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    window.location.href = url;
+  }
   function renderDashboard() {
     var host = document.getElementById("dashbody"); if (!host) return;
     var due = srsDue().length, task = taskState(), streak = streakCount();
@@ -2514,14 +2547,19 @@
     rep.innerHTML = '<h3 style="margin:0 0 6px">📧 今日模块统计</h3>' +
       '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。</p>' +
       '<pre style="white-space:pre-wrap;line-height:1.55;margin:6px 0">' + esc(dailyReportText()) + '</pre>' +
-      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyMail">📧 发送到老师邮箱</button>' +
-      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyFile">📥 下载统计文件</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonMail">📤 发送JSON做题记录</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonFile">📥 下载JSON文件</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyMail">📧 发送文字统计</button>' +
+      '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyFile">📥 下载统计txt</button>' +
       '<button class="navbtn" style="width:auto;margin:0" id="dailyCopy">📋 复制统计</button>';
     host.appendChild(rep);
-    var dm = document.getElementById("dailyMail"), df = document.getElementById("dailyFile"), dc = document.getElementById("dailyCopy");
+    var dm = document.getElementById("dailyMail"), df = document.getElementById("dailyFile"), dc = document.getElementById("dailyCopy"),
+        djm = document.getElementById("dailyJsonMail"), djf = document.getElementById("dailyJsonFile");
     if (dm) dm.onclick = sendDailyReport;
     if (df) df.onclick = downloadDailyReport;
     if (dc) dc.onclick = copyDailyReport;
+    if (djm) djm.onclick = sendDailyJSON;
+    if (djf) djf.onclick = downloadDailyJSON;
   }
 
   /* ---------- 学习计划 / 提醒 ---------- */
