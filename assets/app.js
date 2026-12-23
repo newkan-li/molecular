@@ -2711,6 +2711,7 @@
         L.push("To: " + REPORT_MAIL.replace(/,/g, ", "));
         L.push("Subject: =?UTF-8?B?" + b64utf8(subject) + "?=");
         L.push("MIME-Version: 1.0");
+        L.push("X-Unsent: 1");
         L.push('Content-Type: multipart/mixed; boundary="' + b1 + '"');
         L.push("");
         L.push("--" + b1);
@@ -2743,7 +2744,7 @@
         var eml = L.join("\r\n") + "\r\n";
         var file = new File([eml], "分子生物学今日做题统计-" + todayStr() + ".eml", { type: "message/rfc822" });
         downloadFileObject(file);
-        alert("已生成邮件草稿 .eml：双击打开后确认收件人，点击发送即可（已包含图表和 JSON 附件）。");
+        alert("已生成邮件草稿 .eml：已添加 X-Unsent 草稿标记；若 Outlook/Thunderbird 仍以只读方式打开，请选择“编辑为新邮件/Edit as New Message”后再发送。");
       });
     });
   }
@@ -2795,7 +2796,7 @@
     var rep = el("div", "statsbox");
     rep.style.marginTop = "12px";
     rep.innerHTML = '<h3 style="margin:0 0 6px">📧 今日模块统计</h3>' +
-      '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。也可以点“生成邮件草稿(.eml)”，下载后双击打开，收件人/正文/图表/JSON附件已写好，只需点发送；GitHub Actions 则可在 reports/ 收到 JSON 后自动生成图表并发到两个邮箱。</p>' +
+      '<p class="hint">按今天各章节模块的阅读、本页自测、章末测试统计；点击发送会用本机邮件客户端发到老师邮箱。也可以点“生成邮件草稿(.eml)”，下载后打开（若客户端只读，选择“编辑为新邮件”），收件人/正文/图表/JSON附件已写好，再点发送；GitHub Actions 则可在 reports/ 收到 JSON 后自动生成图表并发到两个邮箱。</p>' +
       '<pre style="white-space:pre-wrap;line-height:1.55;margin:6px 0">' + esc(dailyReportText()) + '</pre>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyEml">📨 生成邮件草稿(.eml)</button>' +
       '<button class="navbtn" style="width:auto;margin:0 8px 0 0" id="dailyJsonMail">📤 发送JSON+图表</button>' +
