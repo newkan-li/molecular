@@ -197,7 +197,20 @@
     var m = String(kp || "").match(/_s(\d+)_/);
     return m ? m[1] : null;
   }
-  function dayLog() { return jget(DAYLOG_KEY, {}); }
+  function pruneDayLog(all) {
+    try {
+      var now = new Date(); now.setHours(0, 0, 0, 0);
+      var cutoff = new Date(now.getTime()); cutoff.setDate(cutoff.getDate() - 13);
+      Object.keys(all || {}).forEach(function (k) {
+        var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(k);
+        if (!m) return;
+        var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+        if (dt.getTime() < cutoff.getTime()) delete all[k];
+      });
+    } catch (e) { }
+    return all;
+  }
+  function dayLog() { return pruneDayLog(jget(DAYLOG_KEY, {})); }
   function logDay(cid, mi, kind, ok, qid) {
     if (mi == null) return;
     mi = String(mi);
@@ -213,7 +226,7 @@
     else if (kind === "page") { rec.page++; if (ok) rec.pageOk++; }
     else if (kind === "test") { rec.test++; if (ok) rec.testOk++; }
     rec.items.push({ ts: Date.now(), kind: kind, ok: !!ok, qid: qid || "" });
-    jset(DAYLOG_KEY, all);
+    jset(DAYLOG_KEY, pruneDayLog(all));
   }
   function bumpTask(kind) {
     var all = jget(TASK_KEY, {}), t = todayStr();
@@ -2572,7 +2585,7 @@
   }
   function dailyReportText() {
     var d = dailyReportData();
-    var lines = ["分子生物学今日学习统计", "日期：" + d.date, ""];
+    var lines = ["分子生物学今日学习统计（本地记录保留最近14天）", "日期：" + d.date, ""];
     lines.push("今日合计：阅读 " + d.totals.read + " 页；本页自测 " + d.totals.page + " 题（对 " + d.totals.pageOk + "）；章末测试 " + d.totals.test + " 题（对 " + d.totals.testOk + "）。");
     lines.push("");
     if (!d.rows.length) {
@@ -2698,10 +2711,10 @@
     return buildDailyChartFile().then(function (chartFile) {
       var data = dailyReportJSON();
       var jsonText = JSON.stringify(data, null, 2);
-      var jsonFile = new File([jsonText], "daily-report-" + todayStr() + ".json", { type: "application/json" });
+      var jsonFile = new File([jsonText], "molecular-biology-records-" + todayStr() + ".json", { type: "application/json" });
       var text = dailyReportText();
       var html = '<!doctype html><html><body style="font-family:sans-serif;line-height:1.5">' +
-        '<h2>分子生物学今日做题统计</h2><pre style="white-space:pre-wrap">' + esc(text) + '</pre>' +
+        '<h2>分子生物学今日做题统计（本地记录保留最近14天）</h2><pre style="white-space:pre-wrap">' + esc(text) + '</pre>' +
         '<p>图表 PNG 与 JSON 做题记录见附件。</p></body></html>';
       return Promise.all([fileToB64(jsonFile), fileToB64(chartFile)]).then(function (arr) {
         var jsonB64 = arr[0], chartB64 = arr[1];
@@ -2729,15 +2742,15 @@
         L.push(wrap76(b64utf8(html)));
         L.push("--" + b2 + "--");
         L.push("--" + b1);
-        L.push('Content-Type: image/png; name="daily-chart-' + todayStr() + '.png"');
+        L.push('Content-Type: image/png; name="molecular-biology-chart-' + todayStr() + '.png"');
         L.push("Content-Transfer-Encoding: base64");
-        L.push('Content-Disposition: attachment; filename="daily-chart-' + todayStr() + '.png"');
+        L.push('Content-Disposition: attachment; filename="molecular-biology-chart-' + todayStr() + '.png"');
         L.push("");
         L.push(wrap76(chartB64));
         L.push("--" + b1);
-        L.push('Content-Type: application/json; name="daily-report-' + todayStr() + '.json"');
+        L.push('Content-Type: application/json; name="molecular-biology-records-' + todayStr() + '.json"');
         L.push("Content-Transfer-Encoding: base64");
-        L.push('Content-Disposition: attachment; filename="daily-report-' + todayStr() + '.json"');
+        L.push('Content-Disposition: attachment; filename="molecular-biology-records-' + todayStr() + '.json"');
         L.push("");
         L.push(wrap76(jsonB64));
         L.push("--" + b1 + "--");
