@@ -1474,6 +1474,62 @@
     html += '</div><p class="hint" style="margin-top:8px">点任一行可跳到该题；状态按最近一次作答统计。未做题显示“未做”。</p>';
     host.innerHTML = html;
   }
+  var MOL_PPT_EXTRA = {
+    ch05: {
+      judge: [
+        {q:"原核RNA聚合酶核心酶可单独识别启动子的-35和-10区并起始转录。",a:"错",e:"需σ因子与核心酶组成全酶后识别启动子并促进解链；核心酶不能单独特异识别启动子。"},
+        {q:"不依赖ρ因子的终止常形成发卡结构后接多聚U序列。",a:"对",e:"内在终止依赖RNA发卡使聚合酶停顿，随后弱配对polyU使RNA释放。"}
+      ],
+      calc: [{q:"简述原核转录从起始到终止的过程及σ因子、ρ因子的作用。",a:"①核心酶+σ组成全酶，σ识别启动子-10/-35区，促进形成开放复合体并启动转录；②核心酶沿模板链3′→5′移动，RNA按5′→3′合成；③延伸后遇到终止信号：不依赖ρ的终止形成发卡+polyU使RNA释放；ρ依赖终止由ρ因子帮助停在终止位点并解离转录复合体。",kps:"全酶=核心酶+σ；σ识别-35/-10、解链起始；模板3′→5′/RNA5′→3′；发卡+polyU内在终止；ρ依赖终止",src:"PPT重点补充"}],
+      short: {q:"简述原核RNA聚合酶全酶组成及转录起始过程。",a:"核心酶+σ因子=全酶；全酶通过σ识别启动子-10/-35区，先形成闭合复合体，再解链形成开放复合体，在起始位点开始RNA合成，随后σ因子释放，核心酶进入延伸。"}
+    },
+    ch05b: {
+      mcq: [
+        {q:"lac操纵子强诱导的条件是（ ）",o:["A. 有乳糖且葡萄糖充足","B. 有乳糖/IPTG且无葡萄糖","C. 无乳糖且有葡萄糖","D. 无乳糖且无葡萄糖"],a:"B",e:"强诱导需要解除LacI阻遏并缺乏葡萄糖，使cAMP升高、CAP-cAMP促进转录。"},
+        {q:"CAP-cAMP在lac操纵子中的作用是（ ）",o:["A. 负调控因子，关闭转录","B. 正调控因子，增强转录","C. 终止因子","D. 剪接因子"],a:"B",e:"CAP-cAMP结合启动子上游，促进RNA聚合酶结合，使lac转录增强；属正调控。"},
+        {q:"trp操纵子在色氨酸浓度高时主要（ ）",o:["A. 形成2-3发卡抗终止","B. 形成3-4终止发卡，提前终止转录","C. 解除阻遏，增强转录","D. 启动翻译后修饰"],a:"B",e:"高Trp时核糖体顺利翻译前导肽，使3-4配对形成终止发卡，发生衰减，转录提前终止。"}
+      ],
+      judge: [
+        {q:"lac操纵子的强诱导既需要乳糖/IPTG存在，又需要葡萄糖缺乏。",a:"对",e:"乳糖解除LacI阻遏，葡萄糖缺乏使cAMP升高、CAP-cAMP正调控，二者共同实现强诱导。"},
+        {q:"CAP-cAMP是lac操纵子的负调控因子。",a:"错",e:"CAP-cAMP是正调控因子，促进RNA聚合酶结合启动子并提高转录。"}
+      ],
+      calc: [{q:"比较lac操纵子与trp操纵子的主要调控机制。",a:"①lac：负调控由LacI结合操纵基因阻遏转录，乳糖/IPTG解除阻遏；正调控由葡萄糖饥饿时CAP-cAMP增强转录，强诱导需有乳糖且无葡萄糖。②trp：负调控由trp阻遏蛋白结合辅阻遏物Trp后结合操纵基因；还有衰减作用，高Trp时形成3-4终止发卡提前终止，低Trp时形成2-3抗终止发卡。",kps:"lac:乳糖解除LacI；CAP-cAMP正调控；有乳糖无葡萄糖强诱导。trp:TrpR+Trp负调控；高Trp衰减(3-4终止)，低Trp抗终止(2-3)",src:"PPT重点补充"}],
+      short: {q:"比较lac操纵子和trp操纵子的调控逻辑。",a:"lac操纵子以负调控为主：LacI阻遏、乳糖解除，CAP-cAMP正调控补足葡萄糖信号；trp操纵子为阻遏+衰减双重控制：高Trp阻遏并形成3-4终止发卡，低Trp解除并形成2-3抗终止发卡。"}
+    },
+    ch06: {
+      mcq: [
+        {q:"真核三种RNA聚合酶的主要产物对应正确的是（ ）",o:["A. Pol I—mRNA；Pol II—rRNA；Pol III—tRNA","B. Pol I—rRNA；Pol II—mRNA；Pol III—5S rRNA/tRNA","C. Pol I—tRNA；Pol II—rRNA；Pol III—mRNA","D. Pol I—mRNA；Pol II—tRNA；Pol III—rRNA"],a:"B",e:"Pol I转录rRNA前体，Pol II转录mRNA前体/部分snRNA，Pol III转录5S rRNA、tRNA和部分snRNA。"},
+        {q:"关于增强子，下列叙述正确的是（ ）",o:["A. 只能在启动子上游且方向固定","B. 位置和方向通常无关，可远距离增强转录","C. 只能抑制转录","D. 必须与启动子重叠"],a:"B",e:"增强子可位于启动子上游、下游或内含子中，方向可反向，通过DNA环化远程促进转录。"}
+      ],
+      calc: [{q:"比较真核三种RNA聚合酶及其启动子/转录产物的主要差异。",a:"①Pol I：转录rRNA前体，识别I类启动子；②Pol II：转录mRNA前体及部分snRNA，识别含TATA/Inr/DPE等的II类核心启动子，受增强子/沉默子调控；③Pol III：转录5S rRNA、tRNA等小RNA，识别III类启动子（如box A/B、下游启动子）。增强子位置方向多变，绝缘子可阻断邻近调控。",kps:"Pol I=rRNA；Pol II=mRNA/snRNA；Pol III=5S/tRNA；II类核心启动子TATA/Inr/DPE；增强子远距、绝缘子阻断",src:"PPT重点补充"}],
+      short: {q:"比较真核三种RNA聚合酶的产物和启动子特点。",a:"Pol I位于核仁，转录rRNA前体；Pol II转录mRNA前体和部分snRNA，核心启动子含TATA/Inr/DPE等并受增强子/沉默子调控；Pol III转录5S rRNA、tRNA等小RNA，识别box A/B等III类启动子。增强子位置方向多变，绝缘子阻断邻近调控。"}
+    },
+    ch06b: {
+      mcq: [
+        {q:"Pol II转录起始复合物(PIC)的组装顺序正确的是（ ）",o:["A. TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH","B. Pol II→TFIID→TFIIH→TFIIB","C. TFIIH→TFIIE→TFIID→TFIIB","D. TFIIB→TFIIH→TFIID→Pol II"],a:"A",e:"TFIID先识别核心启动子，TFIIB、Pol II-TFIIF、TFIIE/TFIIH依次加入形成PIC。"},
+        {q:"TBP主要识别（ ）",o:["A. TATA框","B. polyA信号","C. 5′剪接位点","D. Kozak序列"],a:"A",e:"TBP是TFIID亚基，结合TATA框并弯曲DNA，是PIC组装的关键。"},
+        {q:"Pol II CTD磷酸化的主要意义是（ ）",o:["A. 终止DNA复制","B. 招募加帽、剪接、加尾因子，偶联转录与加工","C. 阻止转录起始","D. 使核糖体解离"],a:"B",e:"CTD磷酸化招募RNA加工因子，使转录延伸与5′加帽、剪接、3′加尾偶联。"}
+      ],
+      calc: [{q:"叙述Pol II转录起始复合物组装顺序、CTD磷酸化的作用及研究转录因子-DNA结合的方法。",a:"①PIC组装：TFIID(TBP)识别TATA→TFIIB→Pol II-TFIIF→TFIIE/TFIIH，TFIIH解链并磷酸化CTD；②CTD磷酸化招募加帽/剪接/加尾因子，使转录与加工偶联；③研究DNA-蛋白结合可用EMSA、DNase I足迹法等。",kps:"TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH；TBP识别TATA；CTD磷酸化招募加工因子；EMSA/足迹法",src:"PPT重点补充"}],
+      short: {q:"叙述Pol II转录起始复合物(PIC)的组装顺序及CTD的作用。",a:"TFIID(TBP)识别TATA框，随后TFIIB、Pol II-TFIIF、TFIIE/TFIIH依次组装成PIC；TFIIH解链并磷酸化CTD，磷酸化的CTD招募加帽、剪接、加尾因子，使转录与RNA加工偶联。"}
+    },
+    ch06c: {
+      calc: [{q:"说明转录因子模块结构(DBD/AD)如何决定DNA结合特异性与激活能力，并简述酵母双杂交验证蛋白互作。",a:"DBD决定结合的特异DNA序列，AD决定激活能力；二聚化可增加亲和力和组合多样性；双杂交中一个蛋白与DBD融合、另一个与AD融合，只有二者互作才能重建激活域并启动报告基因。",kps:"DBD定结合位点；AD定激活能力；二聚化增亲和/组合；双杂交检测蛋白-蛋白互作",src:"PPT重点补充"}],
+      short: {q:"说明转录因子DBD与激活域的作用及双杂交原理。",a:"DBD决定DNA结合位点，AD决定激活能力；二聚化增加亲和力与组合多样性；酵母双杂交利用DBD与AD融合蛋白，只有两蛋白互作时报告基因才被激活。"}
+    },
+    ch07: {
+      calc: [{q:"说明表观遗传调控染色质可及性的三种主要机制及其对转录的影响。",a:"①染色质重塑复合物依赖ATP移动/移除/重组核小体，改变DNA可及性；②组蛋白修饰：HAT乙酰化使染色质开放、HDAC去乙酰化关闭，H3K4me3激活，H3K9me3/H3K27me3抑制；③DNA甲基化：CpG岛高甲基化通常导致转录沉默。三者共同决定启动子/增强子是否暴露和转录活性。",kps:"ATP依赖染色质重塑；HAT开放/HDAC关闭；H3K4me3激活、H3K9me3/H3K27me3抑制；CpG高甲基化沉默",src:"PPT重点补充"}],
+      short: {q:"简述表观遗传调控染色质可及性的主要机制。",a:"主要包括ATP依赖染色质重塑、组蛋白乙酰化/甲基化修饰和DNA甲基化；开放染色质可及性高、转录活跃，HAT开放、HDAC关闭，H3K4me3激活、H3K9me3/H3K27me3抑制，CpG岛高甲基化沉默。"}
+    },
+    ch08: {
+      calc: [{q:"比较miRNA与siRNA的作用机制，并说明可变剪接的生物学意义。",a:"①miRNA与靶mRNA不完全互补，抑制翻译/促进降解；siRNA与靶mRNA完全互补，诱导切割。②可变剪接使同一基因产生多种mRNA和蛋白异构体，增加蛋白多样性并参与组织特异性和发育调控。",kps:"miRNA不完全互补抑制；siRNA完全互补切割；可变剪接增多样性/组织特异",src:"PPT重点补充"}],
+      short: {q:"比较miRNA与siRNA作用机制，并说明可变剪接意义。",a:"miRNA与靶mRNA不完全互补，主要抑制翻译；siRNA完全互补，导致靶mRNA切割。可变剪接使同一前体mRNA产生多种成熟mRNA和蛋白异构体，增加多样性并实现组织特异调控。"}
+    },
+    ch09: {
+      calc: [{q:"叙述翻译起始、延伸、终止的主要步骤及核糖体A、P、E位功能。",a:"①起始：小亚基识别mRNA起始密码子，起始tRNA进入P位，大亚基加入形成完整核糖体；②延伸：氨酰-tRNA进入A位，肽键形成，核糖体移位，脱酰tRNA移至E位释放；③终止：释放因子识别终止密码子，肽链释放、核糖体解离。A位接受氨酰tRNA，P位肽酰-tRNA，E位脱酰tRNA出口。",kps:"起始tRNA入P位；A位氨酰-tRNA；P位肽酰-tRNA；E位脱酰tRNA；释放因子终止",src:"PPT重点补充"}],
+      short: {q:"叙述翻译起始、延伸、终止及核糖体A/P/E位功能。",a:"起始：小亚基、起始tRNA和mRNA形成起始复合体，起始tRNA入P位；延伸：氨酰-tRNA入A位、形成肽键、移位，脱酰tRNA经E位释放；终止：释放因子识别终止密码子并释放肽链。A位接纳氨酰-tRNA，P位含肽酰-tRNA，E位为脱酰tRNA出口。"}
+    }
+  };
   function enrichMolChapterTest(ch) {
     if (!ch || ch.__pptEnriched) return; ch.__pptEnriched = true;
     function cloneQ(q, kind, prefix, i) {
@@ -1511,6 +1567,10 @@
     addByQ(ch, moduleMcq.concat(slideMcq), 20, "mcq", "ppt_mcq_" + ch.id, "PPT重点补充");
     addByQ(ch, moduleJudge.concat(slideJudge), 5, "judge", "ppt_judge_" + ch.id, "PPT重点补充");
     addByQ(ch, moduleCalc, 2, "calc", "ppt_calc_" + ch.id, "PPT重点补充");
+    var ex = MOL_PPT_EXTRA[ch.id] || {};
+    addByQ(ch, ex.mcq || [], 20, "mcq", "ppt_extra_mcq_" + ch.id, "PPT重点补充");
+    addByQ(ch, ex.judge || [], 5, "judge", "ppt_extra_judge_" + ch.id, "PPT重点补充");
+    addByQ(ch, ex.calc || [], 2, "calc", "ppt_extra_calc_" + ch.id, "PPT重点补充");
     ch.term = ch.term || [];
     var seenTerm = {}; ch.term.forEach(function (q) { if (q.term) seenTerm[String(q.term).replace(/\s+/g, "")] = 1; });
     var terms = Object.keys(termIdx).map(function (k) { return termIdx[k]; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; });
@@ -1531,9 +1591,14 @@
     }
     if (ch.short.length < 3) {
       var core = (ch.guide && ch.guide.core) || []; var goal = (ch.guide && ch.guide.goal) || "";
-      var qq = "简述「" + (ch.title || ch.id) + "」PPT强调的核心机制/要点（至少4条）。";
-      var ans = (goal ? goal + "\n" : "") + core.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n");
-      if (core.length) ch.short.push({ id: "ppt_short_core_" + ch.id, q: qq, a: ans, kps: core.join("；"), kp: null, src: "PPT核心要点", knowledge: ans, kind: "short" });
+      var sq = ex.short;
+      if (sq && sq.q && sq.a) {
+        ch.short.push({ id: "ppt_short_core_" + ch.id, q: sq.q, a: sq.a, kps: core.join("；"), kp: null, src: "PPT核心要点", knowledge: sq.a, kind: "short" });
+      } else {
+        var qq = "简述「" + (ch.title || ch.id) + "」PPT强调的核心机制/要点（至少4条）。";
+        var ans = (goal ? goal + "\n" : "") + core.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n");
+        if (core.length) ch.short.push({ id: "ppt_short_core_" + ch.id, q: qq, a: ans, kps: core.join("；"), kp: null, src: "PPT核心要点", knowledge: ans, kind: "short" });
+      }
     }
   }
 
