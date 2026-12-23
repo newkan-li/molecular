@@ -1474,7 +1474,71 @@
     html += '</div><p class="hint" style="margin-top:8px">点任一行可跳到该题；状态按最近一次作答统计。未做题显示“未做”。</p>';
     host.innerHTML = html;
   }
+  function enrichMolChapterTest(ch) {
+    if (!ch || ch.__pptEnriched) return; ch.__pptEnriched = true;
+    function cloneQ(q, kind, prefix, i) {
+      var o = {}; for (var k in q) o[k] = q[k];
+      if (!o.id) o.id = prefix + "_" + i;
+      o.kind = kind;
+      if (!o.knowledge) o.knowledge = q.knowledge || q.e || q.def || q.a || q.q || o.id;
+      return o;
+    }
+    function addByQ(list, pool, target, kind, prefix, srcLabel) {
+      list = ch[kind] = ch[kind] || []; var seenId = {}, seenQ = {};
+      list.forEach(function (q) { if (q.id) seenId[q.id] = 1; if (q.q || q.term) seenQ[String(q.q || q.term).replace(/\s+/g, "")] = 1; });
+      var i = 0;
+      for (var k = 0; k < pool.length && list.length < target; k++) {
+        var q = pool[k]; if (!q) continue;
+        var sig = String(q.q || q.term || "").replace(/\s+/g, "");
+        if ((q.id && seenId[q.id]) || (sig && seenQ[sig])) continue;
+        var o = cloneQ(q, kind, prefix, ++i); if (srcLabel && !o.src) o.src = srcLabel;
+        list.push(o); if (o.id) seenId[o.id] = 1; if (sig) seenQ[sig] = 1;
+      }
+    }
+    var moduleMcq = [], moduleJudge = [], moduleCalc = [], slideMcq = [], slideJudge = [], slideTerms = [], termIdx = {}, termCount = 0;
+    (ch.modules || []).forEach(function (m) {
+      moduleMcq = moduleMcq.concat(m.mcq || []); moduleJudge = moduleJudge.concat(m.judge || []); moduleCalc = moduleCalc.concat(m.calc || []);
+      (m.slides || []).forEach(function (sl) {
+        if (sl.check && sl.check.kind === "mcq") slideMcq.push(sl.check);
+        if (sl.check && sl.check.kind === "judge") slideJudge.push(sl.check);
+        (sl.terms || []).forEach(function (t) {
+          var key = String(t.t || t.en || "").replace(/\s+/g, ""); if (!key) return;
+          if (!termIdx[key]) { termIdx[key] = { n: 0, t: t, i: termCount++ }; }
+          termIdx[key].n++;
+        });
+      });
+    });
+    addByQ(ch, moduleMcq.concat(slideMcq), 20, "mcq", "ppt_mcq_" + ch.id, "PPT重点补充");
+    addByQ(ch, moduleJudge.concat(slideJudge), 5, "judge", "ppt_judge_" + ch.id, "PPT重点补充");
+    addByQ(ch, moduleCalc, 2, "calc", "ppt_calc_" + ch.id, "PPT重点补充");
+    ch.term = ch.term || [];
+    var seenTerm = {}; ch.term.forEach(function (q) { if (q.term) seenTerm[String(q.term).replace(/\s+/g, "")] = 1; });
+    var terms = Object.keys(termIdx).map(function (k) { return termIdx[k]; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+    for (var ti = 0; ti < terms.length && ch.term.length < 3; ti++) {
+      var t = terms[ti].t; var tk = String(t.t || t.en || "").replace(/\s+/g, ""); if (!tk || seenTerm[tk]) continue;
+      ch.term.push({ id: "ppt_term_" + ch.id + "_" + (ch.term.length + 1), modI: 0, term: t.t || t.en, def: t.d || t.t || t.en,
+        kps: "", kp: null, src: "PPT重点术语", knowledge: t.d || t.t || t.en, kind: "term" });
+      seenTerm[tk] = 1;
+    }
+    ch.short = ch.short || [];
+    var seenShort = {}; ch.short.forEach(function (q) { if (q.q) seenShort[String(q.q).replace(/\s+/g, "")] = 1; });
+    var pq = (ch.preview && ch.preview.questions) || [];
+    for (var si = 0; si < pq.length && ch.short.length < 3; si++) {
+      var item = pq[si]; if (!item || !item.q || !item.a) continue;
+      var sk = String(item.q).replace(/\s+/g, ""); if (seenShort[sk]) continue;
+      ch.short.push({ id: "ppt_short_" + ch.id + "_" + (ch.short.length + 1), q: item.q, a: item.a, kps: item.kps || "", kp: item.kp || null,
+        src: "PPT本章核心问题", knowledge: item.a, kind: "short" }); seenShort[sk] = 1;
+    }
+    if (ch.short.length < 3) {
+      var core = (ch.guide && ch.guide.core) || []; var goal = (ch.guide && ch.guide.goal) || "";
+      var qq = "简述「" + (ch.title || ch.id) + "」PPT强调的核心机制/要点（至少4条）。";
+      var ans = (goal ? goal + "\n" : "") + core.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n");
+      if (core.length) ch.short.push({ id: "ppt_short_core_" + ch.id, q: qq, a: ans, kps: core.join("；"), kp: null, src: "PPT核心要点", knowledge: ans, kind: "short" });
+    }
+  }
+
   function renderChapterUnitTest(cid, ch) {
+    enrichMolChapterTest(ch);
     var counts = { mcq: (ch.mcq || []).length, judge: (ch.judge || []).length, fill: (ch.fill || []).length, short: (ch.short || []).length, calc: (ch.calc || []).length, term: (ch.term || []).length };
     var total = counts.mcq + counts.judge + counts.fill + counts.short + counts.calc + counts.term;
     if (!total) return null;
