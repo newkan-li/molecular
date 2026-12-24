@@ -18,23 +18,24 @@
     <p>分子生物学 · 按老师 PPT 分章 · 本章章节测试（老师PPT重点 · 按题型分类）· 题目 / 解析 / 做题记录 / 知识点掌握度 / 错题本</p>
     <p style="margin-top:6px"><a class="navbtn" href="index.html" style="width:auto;display:inline-block;text-decoration:none">← 返回分子生物学首页</a></p>
   </header>
-  <div id="pptHost"></div>
+  <div id="pptHost"><div class="statsbox">正在加载老师PPT章节测试…</div></div>
   <footer>仅供个人学习使用 ｜ 数据保存在本机浏览器 localStorage ｜ 与各章章节测试记录同步</footer>
 </div>
-<script src="data/manifest.js?v=20261223ppt5"></script>
-<script src="data/ch01.js?v=20261223ppt5"></script>
-<script src="data/ch02.js?v=20261223ppt5"></script>
-<script src="data/ch03.js?v=20261223ppt5"></script>
-<script src="data/ch04.js?v=20261223ppt5"></script>
-<script src="data/ch05.js?v=20261223ppt5"></script>
-<script src="data/ch05b.js?v=20261223ppt5"></script>
-<script src="data/ch06.js?v=20261223ppt5"></script>
-<script src="data/ch06b.js?v=20261223ppt5"></script>
-<script src="data/ch06c.js?v=20261223ppt5"></script>
-<script src="data/ch07.js?v=20261223ppt5"></script>
-<script src="data/ch08.js?v=20261223ppt5"></script>
-<script src="data/ch09.js?v=20261223ppt5"></script>
-<script src="data/glossary.js?v=20261223ppt5"></script>
-<script src="assets/app.js?v=20261223ppt5"></script>
+<script>
+(function(){
+  var cid=""; try { cid=new URLSearchParams(location.search).get("ch")||""; } catch(e){}
+  var files=["data/manifest.js"];
+  if(/^ch\d+[a-z]?$/.test(cid)) files.push("data/"+cid+".js");
+  else files=files.concat(["data/ch01.js", "data/ch02.js", "data/ch03.js", "data/ch04.js", "data/ch05.js", "data/ch05b.js", "data/ch06.js", "data/ch06b.js", "data/ch06c.js", "data/ch07.js", "data/ch08.js", "data/ch09.js"]);
+  files.push("assets/app.js");
+  var i=0;
+  function next(){
+    if(i>=files.length){ document.dispatchEvent(new Event("DOMContentLoaded",{bubbles:true})); return; }
+    var sc=document.createElement("script"); sc.src=files[i++]+"?v=20261223ppt5";
+    sc.onload=next; sc.onerror=next; document.body.appendChild(sc);
+  }
+  next();
+})();
+</script>
 </body>
 </html>
