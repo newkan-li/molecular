@@ -3191,6 +3191,35 @@
     wbtn.onclick = function () { openWrongDrawer(cid, ch); };
     wbar.appendChild(wbtn);
     host.appendChild(wbar);
+    var subhost = el("div", "statsbox"); subhost.id = "pptSubmitBox"; subhost.style.cssText = "margin-bottom:10px";
+    function loadSubs() { var a = jget(skey(cid, "pptSubmits"), []); return Array.isArray(a) ? a : []; }
+    function drawSubs() {
+      var arr = loadSubs();
+      var html = '<h3 style="margin-top:0">✅ 章节测试提交记录</h3>';
+      if (!arr.length) html += '<p class="hint" style="margin-bottom:0">还没有提交记录。做完题目后点“做完了，提交并查看记录”。</p>';
+      else {
+        html += '<div style="overflow:auto"><table class="tbl"><thead><tr><th>提交时间</th><th>已做/总题数</th><th>答对</th><th>正确率</th><th>错题</th></tr></thead><tbody>';
+        arr.slice().reverse().slice(0, 10).forEach(function (r) {
+          var dt = new Date(r.ts); function p(n) { return n < 10 ? "0" + n : "" + n; }
+          html += '<tr><td>' + dt.getFullYear() + "-" + p(dt.getMonth() + 1) + "-" + p(dt.getDate()) + " " + p(dt.getHours()) + ":" + p(dt.getMinutes()) + '</td><td>' + r.done + "/" + r.total + '</td><td>' + r.ok + '</td><td>' + (r.rate == null ? "—" : r.rate + "%") + '</td><td>' + r.wrong + ' 题</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+      subhost.innerHTML = html;
+    }
+    function submitNow() {
+      var pr = pptTestProgress(cid, ch);
+      var arr = loadSubs();
+      arr.push({ ts: Date.now(), chapter: m.title, done: pr.done, total: pr.total, ok: pr.ok, rate: pr.rate, wrong: wrongList(cid).length });
+      if (arr.length > 30) arr = arr.slice(-30);
+      jset(skey(cid, "pptSubmits"), arr);
+      if (window.__refreshChapterTestStats) window.__refreshChapterTestStats();
+      drawSubs();
+      try { subhost.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { }
+    }
+    var sb = el("button", "navbtn", "✅ 做完了，提交并查看记录"); sb.style.cssText = "width:auto;margin:0";
+    sb.onclick = submitNow; wbar.appendChild(sb);
+    host.appendChild(subhost); drawSubs();
     var sec = renderChapterUnitTest(cid, ch);
     if (sec) {
       var d = sec.querySelector("details.test-wrap"); if (d) d.open = true;
@@ -3200,6 +3229,7 @@
     var bar = el("div", "navbtns");
     var back = el("a", "navbtn", "← 返回首页"); back.href = "index.html"; back.style.cssText = "width:auto;display:inline-block;text-decoration:none"; bar.appendChild(back);
     var full = el("a", "navbtn", "打开本章完整讲义 →"); full.href = cid + ".html"; full.style.cssText = "width:auto;display:inline-block;text-decoration:none"; bar.appendChild(full);
+    var subBtn2 = el("button", "navbtn", "✅ 做完了，提交并查看记录"); subBtn2.style.cssText = "width:auto;display:inline-block"; subBtn2.onclick = submitNow; bar.appendChild(subBtn2);
     host.appendChild(bar);
   }
 
