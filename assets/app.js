@@ -3052,6 +3052,7 @@
     renderOverview();
     renderDashboard();
     renderPlan();
+    renderPptTestsSection(document.getElementById("pptTests"));
     var bAll = document.getElementById("backupAll"), rAll = document.getElementById("restoreAll"), fAll = document.getElementById("fileAll");
     if (bAll) bAll.onclick = backupAll;
     var bExp = document.getElementById("exportAll");
@@ -3130,6 +3131,78 @@
     }
   });
 
+  /* ================= 老师PPT章节测试独立入口 ================= */
+  function pptTestChapters() {
+    return (window.MANIFEST || []).filter(function (m) { return /^ch\d+[a-z]?$/.test(m.id) && window.CHAPTERS && window.CHAPTERS[m.id]; });
+  }
+  function pptTestProgress(cid, ch) {
+    enrichMolChapterTest(ch);
+    var total = 0, done = 0, ok = 0;
+    MOL_CTS_TYPES.forEach(function (t) {
+      (ch[t[0]] || []).forEach(function (q) {
+        var st = molChapterTestStatus(cid, q, t[0]);
+        total++; if (st.done) { done++; if (st.ok) ok++; }
+      });
+    });
+    return { total: total, done: done, ok: ok, rate: done ? Math.round(ok * 100 / done) : null };
+  }
+  function pptTestCard(m, compact) {
+    var ch = window.CHAPTERS[m.id], pr = pptTestProgress(m.id, ch);
+    var wrongN = wrongList(m.id).length;
+    var a = el("a", compact ? "navbtn" : "go", compact ? "开始PPT测试 →" : "进入本章PPT测试 →");
+    a.href = "ppt-tests.html?ch=" + m.id;
+    if (compact) a.style.cssText = "width:auto;margin:4px 0 0;text-align:center;text-decoration:none;font-size:12.5px;padding:5px 10px";
+    var c = el("div", compact ? "statsbox" : "card");
+    if (compact) c.style.cssText = "padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:4px";
+    c.innerHTML = '<div class="row" style="display:flex;justify-content:space-between;gap:6px;align-items:baseline"><b style="font-size:14px">' + esc(m.title) + '</b><span class="pill">' + pr.total + ' 题</span></div>' +
+      '<div class="topics" style="font-size:12px;color:var(--sub)">' + esc(m.sub2 || "") + '</div>' +
+      '<div style="font-size:12px;color:var(--sub)">已做 ' + pr.done + '/' + pr.total + ' ｜ 正确率 ' + (pr.rate == null ? "—" : pr.rate + "%") + ' ｜ 掌握 ' + pr.ok + ' 题 ｜ 错题 ' + wrongN + ' 题</div>';
+    c.appendChild(a);
+    var wb = el("button", "navbtn", "📕 本章错题本（" + wrongN + "）");
+    wb.style.cssText = "width:auto;margin:2px 0 0;text-align:center;font-size:12.5px;padding:5px 10px";
+    wb.onclick = function () { openWrongDrawer(m.id, ch); };
+    c.appendChild(wb);
+    return c;
+  }
+  function renderPptTestsSection(host) {
+    if (!host) return;
+    host.innerHTML = "";
+    pptTestChapters().forEach(function (m) { host.appendChild(pptTestCard(m, true)); });
+  }
+  function renderPPTTestPage() {
+    var host = document.getElementById("pptHost"); if (!host) return;
+    var cid = ""; try { cid = new URLSearchParams(location.search).get("ch") || ""; } catch (e) { }
+    if (!cid || !window.CHAPTERS || !window.CHAPTERS[cid]) {
+      host.innerHTML = '<div class="statsbox" style="margin-bottom:10px"><b>选择老师PPT对应章节，直接做本章章节测试</b><div class="hint" style="margin-top:4px">完整包含每章「本章章节测试（老师PPT重点 · 按题型分类）」的题目、答案解析、做题记录、知识点掌握度与错题本；记录与章节页同步。</div></div>';
+      var grid = el("div", "cards"); grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px";
+      pptTestChapters().forEach(function (m) { grid.appendChild(pptTestCard(m, true)); });
+      host.appendChild(grid); return;
+    }
+    var m = null; (window.MANIFEST || []).forEach(function (x) { if (x.id === cid) m = x; });
+    if (!m) m = { id: cid, title: cid, sub2: "" };
+    var head = el("div", "statsbox"); head.style.cssText = "margin-bottom:10px";
+    head.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b style="font-size:17px">📝 ' + esc(m.title) + ' · 老师PPT章节测试</b><div class="hint" style="margin-top:3px">' + esc(m.sub2 || "") + '｜做题记录、错题本与知识点掌握度与章节页同步</div></div><div class="navbtns" style="margin:0"><a class="navbtn" href="ppt-tests.html" style="width:auto;margin:0;text-decoration:none;display:inline-block">← 返回PPT章节列表</a></div></div>';
+    host.appendChild(head);
+    var ch = window.CHAPTERS[cid];
+    var wcount = wrongList(cid).length;
+    var wbar = el("div", "statsbox"); wbar.style.cssText = "margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap";
+    wbar.innerHTML = '<span><b>📕 本章错题本：</b>' + wcount + ' 题（与章节页同步，答错自动进入）</span>';
+    var wbtn = el("button", "navbtn", "打开本章错题本"); wbtn.style.cssText = "width:auto;margin:0";
+    wbtn.onclick = function () { openWrongDrawer(cid, ch); };
+    wbar.appendChild(wbtn);
+    host.appendChild(wbar);
+    var sec = renderChapterUnitTest(cid, ch);
+    if (sec) {
+      var d = sec.querySelector("details.test-wrap"); if (d) d.open = true;
+      var title = sec.querySelector("h2"); if (title) title.textContent = "📝 " + m.title + " · 本章章节测试（老师PPT重点 · 按题型分类）";
+      host.appendChild(sec);
+    } else host.appendChild(el("p", "empty", "本章暂无章节测试。"));
+    var bar = el("div", "navbtns");
+    var back = el("a", "navbtn", "← 返回首页"); back.href = "index.html"; back.style.cssText = "width:auto;display:inline-block;text-decoration:none"; bar.appendChild(back);
+    var full = el("a", "navbtn", "打开本章完整讲义 →"); full.href = cid + ".html"; full.style.cssText = "width:auto;display:inline-block;text-decoration:none"; bar.appendChild(full);
+    host.appendChild(bar);
+  }
+
   /* ================= boot ================= */
   function bootPage() {
     if (window.__molBooted) return;
@@ -3139,6 +3212,7 @@
     var page = document.body.dataset.page;
     if (page === "chapter") renderChapter(document.body.dataset.ch);
     else if (page === "index") renderIndex();
+    else if (page === "ppt-tests") renderPPTTestPage();
     else if (page === "wrong") renderWrongPage();
     else if (page === "glossary") renderGlossary();
     else if (page === "review") renderReview();
