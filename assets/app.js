@@ -1543,8 +1543,28 @@
       short: {q:"叙述翻译起始、延伸、终止及核糖体A/P/E位功能。",a:"起始：小亚基、起始tRNA和mRNA形成起始复合体，起始tRNA入P位；延伸：氨酰-tRNA入A位、形成肽键、移位，脱酰tRNA经E位释放；终止：释放因子识别终止密码子并释放肽链。A位接纳氨酰-tRNA，P位含肽酰-tRNA，E位为脱酰tRNA出口。"}
     }
   };
+  var MOL_EXAM_MCQ_OVERRIDE = {
+    ch01: [
+      {id:"ch01_ppt_mcq_1",q:"标志现代分子生物学诞生的事件是（　）",o:["A. DNA双螺旋","B. 物种起源","C. 孟德尔定律","D. 人类基因组"],a:"A",e:"1953年Watson和Crick提出DNA双螺旋结构，标志现代分子生物学诞生。"},
+      {id:"ch01_ppt_mcq_11",q:"孟德尔遗传规律论文发表于（　）",o:["A. 1854年","B. 1865年","C. 1900年","D. 1884年"],a:"B",e:"孟德尔于1865年发表植物杂交实验论文，提出遗传规律。"},
+      {id:"ch01_ppt_mcq_9",q:"胡克在生物学史上的主要贡献是（　）",o:["A. 观察活细胞","B. 提出细胞学说","C. 命名cell","D. 提出进化论"],a:"C",e:"胡克改进复合显微镜，观察软木薄片并将小室命名为cell。"},
+      {id:"ch01_ppt_mcq_32",q:"Griffith肺炎链球菌转化实验观察到（　）",o:["A. 死S+活R→活S","B. 死R+活S→活R","C. 活S→小鼠存活","D. 活R→小鼠死亡"],a:"A",e:"加热杀死的S型菌与R型活菌混合注射可使小鼠死亡并分离出S型活菌，即转化现象。"},
+      {id:"ch01_ppt_mcq_14",q:"孟德尔两对相对性状F2表现型比例是（　）",o:["A. 9:3:3:1","B. 1:1:1:1","C. 3:1:3:1","D. 1:2:2:1"],a:"A",e:"孟德尔两对相对性状杂交F2中黄圆:黄皱:绿圆:绿皱接近9:3:3:1。"},
+      {id:"ch01_ppt_mcq_20",q:"摩尔根获诺贝尔奖的理由是（　）",o:["A. DNA双螺旋","B. 染色体遗传","C. 中心法则","D. 转座子"],a:"B",e:"摩尔根通过果蝇实验证明基因位于染色体上，发现染色体在遗传中的作用。"},
+      {id:"ch01_ppt_mcq_4",q:"达尔文科学发现主要源于（　）",o:["A. 医学训练","B. 神学解释","C. 环球考察","D. 停止研究"],a:"C",e:"达尔文长期观察积累并随贝格尔号环球考察，形成自然选择学说。"},
+      {id:"ch01_ppt_mcq_40",q:"Franklin的51号照片显示DNA为（　）",o:["A. 双螺旋","B. 单链","C. 环状","D. 三链"],a:"A",e:"51号X射线衍射照片清晰显示DNA呈螺旋状，为双螺旋结构提供关键证据。"},
+      {id:"ch01_ppt_mcq_44",q:"Franklin的关键贡献是（　）",o:["A. 51号照片","B. 提出模型","C. 共享诺奖","D. 碱基配对"],a:"A",e:"Franklin的51号照片为Watson和Crick确定DNA螺旋结构提供了决定性证据。"},
+      {id:"ch01_ppt_mcq_37",q:"Hershey-Chase实验中32P主要位于（　）",o:["A. 上清","B. 沉淀","C. 蛋白质外壳","D. 培养基"],a:"B",e:"32P标记噬菌体DNA，搅拌离心后主要随细菌出现在沉淀中，证明DNA进入细菌。"},
+      {id:"ch01_ppt_mcq_38",q:"DNA双螺旋模型的重要意义是（　）",o:["A. 证明转化因子","B. 证明DNA为遗传物质","C. 阐明储存与复制","D. 发现转化现象"],a:"C",e:"DNA双螺旋模型进一步阐明了DNA如何储存和复制遗传信息。"},
+      {id:"ch01_ppt_mcq_56",q:"Maddox批评分子生物学（　）",o:["A. 过度显微","B. 放弃模式生物","C. 缺乏资金","D. 少整体研究"],a:"D",e:"Maddox批评大批分子生物学论文不涉及完整动植物，也很少讨论生理学。"},
+      {id:"ch01_ppt_mcq_43",q:"1962年诺贝尔奖获得者是（　）",o:["A. Watson/Crick/Wilkins","B. Watson/Crick/Franklin","C. Watson/Crick","D. Wilkins"],a:"A",e:"1962年Watson、Crick与Wilkins共同获得诺贝尔生理学或医学奖。"},
+      {id:"ch01_ppt_mcq_28",q:"下列不属于该时期生物化学成果的是（　）",o:["A. 氨基酸揭示","B. DNA双螺旋","C. 代谢途径","D. 缓冲理论"],a:"B",e:"DNA双螺旋属于分子生物学成果；氨基酸、代谢途径和缓冲理论属于生物化学进展。"}
+    ]
+  };
   function enrichMolChapterTest(ch) {
     if (!ch || ch.__pptEnriched) return; ch.__pptEnriched = true;
+    var ov = MOL_EXAM_MCQ_OVERRIDE[ch.id];
+    if (ov && ch.mcq) ch.mcq.forEach(function (q) { ov.forEach(function (r) { if (r.id === q.id) { Object.assign(q, r); q.oe = null; } }); });
     function cloneQ(q, kind, prefix, i) {
       var o = {}; for (var k in q) o[k] = q[k];
       if (!o.id) o.id = prefix + "_" + i;
