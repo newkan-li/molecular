@@ -1675,6 +1675,28 @@
       {id:"ppt_extra_mcq_ch05b_1",q:"lac操纵子强诱导的条件是（　）",o:["A. 有乳糖有葡萄糖","B. 无乳糖无葡萄糖","C. 无乳糖有葡萄糖","D. 有乳糖无葡萄糖"],a:"D",e:"强诱导需乳糖解除阻遏且葡萄糖缺乏使cAMP升高、CAP-cAMP正调控。"},
       {id:"ppt_extra_mcq_ch05b_2",q:"CAP-cAMP在lac操纵子中的作用是（　）",o:["A. 正调控","B. 负调控","C. 终止","D. 剪接"],a:"A",e:"CAP-cAMP是lac操纵子的正调控因子，增强转录。"},
       {id:"ppt_extra_mcq_ch05b_3",q:"trp操纵子低Trp时形成（　）",o:["A. 3-4终止","B. 发卡终止","C. 2-3抗终止","D. D环"],a:"C",e:"低Trp时核糖体停滞在1区，2-3区配对形成抗终止发夹，转录继续。"}
+    ],
+    ch06: [
+      {id:"ch06_ppt_mcq_23",q:"真核启动子是转录起始所必需的（　）",o:["A. RNA序列","B. DNA序列","C. 蛋白因子","D. 糖类"],a:"B",e:"启动子是转录起始所必需的DNA序列。"},
+      {id:"ch06_ppt_mcq_37",q:"III类启动子包括内部启动子和（　）启动子",o:["A. 上游","B. 下游","C. 远端","D. 增强"],a:"A",e:"III类启动子包括内部启动子和上游启动子。"},
+      {id:"ch06_ppt_mcq_5",q:"分离真核RNA聚合酶时，利用电荷差异常用（　）",o:["A. 凝胶过滤","B. 亲和层析","C. 离子交换","D. 超速离心"],a:"C",e:"利用电荷差异分离真核RNA聚合酶常用离子交换层析。"},
+      {id:"ch06_ppt_mcq_40",q:"预测核心启动子及转录起始位点可使用（　）",o:["A. 电镜","B. PCR","C. Western","D. 软件预测"],a:"D",e:"生物信息学软件可预测核心启动子及转录起始位点。"},
+      {id:"ch06_ppt_mcq_28",q:"TATA框通常位于转录起始位点上游约（　）bp",o:["A. 25—30","B. 10—15","C. 50—60","D. 100"],a:"A",e:"TATA框通常位于转录起始位点上游约25—30bp。"},
+      {id:"ch06_ppt_mcq_41",q:"真核RNA聚合酶I主要转录（　）",o:["A. mRNA","B. rRNA","C. tRNA","D. snRNA"],a:"B",e:"Pol I主要转录rRNA前体。"},
+      {id:"ch06_ppt_mcq_11",q:"RNA聚合酶III在细胞中的相对活性约为（　）",o:["A. 5%","B. 50%","C. 10%","D. 90%"],a:"C",e:"RNA聚合酶III在细胞中的相对活性约为10%。"},
+      {id:"ch06_ppt_mcq_35",q:"沉默子对相关基因转录的作用是（　）",o:["A. 抑制转录","B. 增强转录","C. 促进翻译","D. 促进复制"],a:"A",e:"沉默子与阻遏蛋白结合，抑制相关基因转录。"},
+      {id:"ch06_ppt_mcq_25",q:"II类启动子对α-鹅膏蕈碱（　）",o:["A. 促进","B. 无关","C. 不敏感","D. 敏感"],a:"D",e:"Pol II对α-鹅膏蕈碱敏感，可被低浓度抑制；Pol I不敏感，Pol III高浓度才敏感。"},
+      {id:"ch06_ppt_mcq_19",q:"RNA聚合酶II CTD七肽重复序列第七个氨基酸是（　）",o:["A. Tyr","B. Ser","C. Pro","D. Thr"],a:"B",e:"CTD七肽重复为Tyr-Ser-Pro-Thr-Ser-Pro-Ser，第七个为Ser。"},
+      {id:"ch06_ppt_mcq_2",q:"真核生物主要的三类RNA聚合酶是（　）",o:["A. 仅Pol I","B. 仅Pol II","C. Pol I/II/III","D. 仅Pol III"],a:"C",e:"真核生物主要的三类RNA聚合酶为Pol I、Pol II和Pol III。"},
+      {id:"ch06_ppt_mcq_34",q:"超级增强子比普通增强子的调控能力（　）",o:["A. 更强","B. 更弱","C. 相同","D. 无功能"],a:"A",e:"超级增强子比普通增强子具有更强的转录调控能力。"},
+      {id:"ch06_ppt_mcq_8",q:"人类rDNA单元的结构与（　）类似",o:["A. 复制子","B. 增强子","C. 启动子","D. 操纵子"],a:"D",e:"人类rDNA单元的结构与操纵子类似。"},
+      {id:"ch06_ppt_mcq_13",q:"植物RNA聚合酶IV主要产生（　）",o:["A. mRNA","B. tRNA","C. siRNA","D. rRNA"],a:"C",e:"植物Pol IV主要产生siRNA，参与RNA介导的DNA甲基化等过程。"},
+      {id:"ch06_ck_0_10",q:"RNA聚合酶III主要转录（　）",o:["A. mRNA","B. 5S rRNA/tRNA","C. rRNA前体","D. DNA"],a:"B",e:"Pol III主要转录5S rRNA、tRNA等小RNA。"},
+      {id:"ch06_ck_0_12",q:"Pol I、Pol II、Pol III产物配对正确的是（　）",o:["A. I-rRNA/II-mRNA/III-5S+tRNA","B. I-mRNA/II-rRNA/III-tRNA","C. I-tRNA/II-mRNA/III-rRNA","D. I-mRNA/II-tRNA/III-rRNA"],a:"A",e:"Pol I转录rRNA，Pol II转录mRNA，Pol III转录5S rRNA和tRNA等。"},
+      {id:"ch06_ck_1_1",q:"I、II、III类启动子分别由（　）识别",o:["A. Pol II/I/III","B. Pol III/II/I","C. Pol IV/II/I","D. Pol I/II/III"],a:"D",e:"I、II、III类启动子分别由Pol I、Pol II、Pol III识别。"},
+      {id:"ch06_ck_4_0",q:"Pol II起始复合体组装顺序正确的是（　）",o:["A. TFIIB→TFIID→TFIIH","B. TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH","C. TFIIH→TFIIE→TFIID","D. Pol II→TFIID→TFIIB"],a:"B",e:"Pol II前起始复合体组装顺序为TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH。"},
+      {id:"ppt_extra_mcq_ch06_1",q:"下列不属于Pol III产物的是（　）",o:["A. 5S rRNA","B. tRNA","C. mRNA","D. U6 snRNA"],a:"C",e:"mRNA由Pol II转录；5S rRNA、tRNA和U6 snRNA可由Pol III转录。"},
+      {id:"ppt_extra_mcq_ch06_2",q:"增强子的特点是（　）",o:["A. 仅上游","B. 仅下游","C. 方向固定","D. 位置方向多变"],a:"D",e:"增强子可位于上游、下游或内含子中，方向通常可变，能远距离增强转录。"}
     ]
   };
   function enrichMolChapterTest(ch) {
