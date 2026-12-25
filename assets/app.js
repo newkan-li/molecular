@@ -1697,6 +1697,28 @@
       {id:"ch06_ck_4_0",q:"Pol II起始复合体组装顺序正确的是（　）",o:["A. TFIIB→TFIID→TFIIH","B. TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH","C. TFIIH→TFIIE→TFIID","D. Pol II→TFIID→TFIIB"],a:"B",e:"Pol II前起始复合体组装顺序为TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH。"},
       {id:"ppt_extra_mcq_ch06_1",q:"下列不属于Pol III产物的是（　）",o:["A. 5S rRNA","B. tRNA","C. mRNA","D. U6 snRNA"],a:"C",e:"mRNA由Pol II转录；5S rRNA、tRNA和U6 snRNA可由Pol III转录。"},
       {id:"ppt_extra_mcq_ch06_2",q:"增强子的特点是（　）",o:["A. 仅上游","B. 仅下游","C. 方向固定","D. 位置方向多变"],a:"D",e:"增强子可位于上游、下游或内含子中，方向通常可变，能远距离增强转录。"}
+    ],
+    ch06b: [
+      {id:"ch06b_ppt_mcq_1",q:"第六章（二）主要讲（　）",o:["A. DNA复制","B. 转录起始与延伸","C. 蛋白质翻译","D. 膜运输"],a:"B",e:"本章主要讲真核转录起始、延伸及转录因子研究方法。"},
+      {id:"ch06b_ppt_mcq_2",q:"真核生物转录的基本过程包括（　）",o:["A. 复制/重组/修复","B. 转录/剪接/加尾","C. 翻译/折叠/降解","D. 起始/延伸/终止"],a:"D",e:"转录基本过程包括起始、延伸和终止。"},
+      {id:"ch06b_ppt_mcq_3",q:"真核RNA聚合酶不能独立结合启动子，需要（　）协助",o:["A. 引物酶","B. 通用转录因子","C. 连接酶","D. 解旋酶"],a:"B",e:"真核RNA聚合酶需通用转录因子协助识别启动子并组装起始复合体。"},
+      {id:"ch06b_ppt_mcq_4",q:"通用转录因子将RNA聚合酶连接到（　）上",o:["A. 终止子","B. 增强子","C. 启动子","D. 着丝粒"],a:"C",e:"通用转录因子协助RNA聚合酶结合到启动子上。"},
+      {id:"ch06b_ppt_mcq_5",q:"TFIIA的主要作用是（　）",o:["A. 稳定TFIID结合","B. 磷酸化CTD","C. 解旋DNA","D. 加帽"],a:"A",e:"TFIIA稳定TFIID与启动子DNA的结合，防止抑制因子干扰。"},
+      {id:"ch06b_ppt_mcq_21",q:"TFIIIC结合tRNA基因的A框和（　）框",o:["A. A框","B. B框","C. C框","D. TATA框"],a:"B",e:"Pol III转录tRNA时，TFIIIC结合A框和B框。"},
+      {id:"ch06b_ppt_mcq_22",q:"TFIIIB结合tRNA基因A框上游约（　）bp处",o:["A. 10bp","B. 20bp","C. 50bp","D. 100bp"],a:"C",e:"TFIIIB结合A框上游约50bp处，帮助招募Pol III。"},
+      {id:"ch06b_ppt_mcq_24",q:"5S rRNA基因由TFIIIA识别（　）",o:["A. A框","B. B框","C. TATA框","D. C框"],a:"D",e:"TFIIIA识别5S rRNA基因内部C框等内部控制区。"},
+      {id:"ch06b_ppt_mcq_25",q:"TFIIIB允许Pol III结合并（　）转录",o:["A. 起始","B. 终止","C. 剪接","D. 加尾"],a:"A",e:"TFIIIB使Pol III结合并起始转录。"},
+      {id:"ch06b_ppt_mcq_10",q:"TFIIF的主要功能是（　）",o:["A. 识别TATA","B. 解旋DNA","C. 磷酸化CTD","D. 招募Pol II"],a:"D",e:"TFIIF帮助招募Pol II并促进转录起始/延伸。"},
+      {id:"ch06b_ppt_mcq_11",q:"TFIIH磷酸化Pol II的（　）",o:["A. TBP","B. TFIIB","C. CTD","D. DNA"],a:"C",e:"TFIIH磷酸化Pol II的CTD，促进转录起始向延伸转变。"},
+      {id:"ch06b_ppt_mcq_34",q:"非同位素EMSA检测常用（　）",o:["A. 电镜","B. 化学发光","C. 质谱","D. 核磁"],a:"B",e:"生物素标记DNA的EMSA常通过化学发光检测。"},
+      {id:"ch06b_ppt_mcq_15",q:"中介体的主要作用是（　）",o:["A. 连接转录因子与Pol II","B. 识别TATA","C. 解旋DNA","D. 加帽"],a:"A",e:"Mediator连接转录因子与Pol II，整合转录调控信号。"},
+      {id:"ch06b_ppt_mcq_13",q:"TFIIH使Pol II CTD的Ser5发生（　）",o:["A. 甲基化","B. 乙酰化","C. 磷酸化","D. 泛素化"],a:"C",e:"TFIIH使CTD的Ser5磷酸化，招募加帽等加工因子。"},
+      {id:"ch06b_ck_3_3",q:"TFIIIB的作用是（　）",o:["A. 识别TATA","B. 切割tRNA","C. 加polyA","D. 招募Pol III"],a:"D",e:"TFIIIB结合上游区域并招募Pol III起始转录。"},
+      {id:"ch06b_ck_5_3",q:"EMSA的原理是（　）",o:["A. 复合物迁移快","B. 复合物迁移慢","C. 蛋白降解","D. DNA复制"],a:"B",e:"蛋白-DNA复合物分子量大、迁移慢，在凝胶中形成滞后带。"},
+      {id:"ch06b_ck_5_4",q:"EMSA加抗体出现超迁移带说明（　）",o:["A. 含目标蛋白","B. 无DNA","C. 无蛋白","D. RNA降解"],a:"A",e:"抗体与复合物结合形成更大复合体，出现超迁移带，说明含目标蛋白。"},
+      {id:"ppt_extra_mcq_ch06b_1",q:"Pol II起始复合体组装顺序正确的是（　）",o:["A. TFIIB→TFIID→TFIIH","B. Pol II→TFIID→TFIIB","C. TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH","D. TFIIH→TFIIE→TFIID"],a:"C",e:"PIC组装顺序为TFIID→TFIIB→Pol II-TFIIF→TFIIE/TFIIH。"},
+      {id:"ppt_extra_mcq_ch06b_2",q:"TBP主要识别（　）",o:["A. C框","B. A框","C. B框","D. TATA框"],a:"D",e:"TBP识别TATA框并弯曲DNA，启动PIC组装。"},
+      {id:"ppt_extra_mcq_ch06b_3",q:"Pol II CTD磷酸化的主要意义是（　）",o:["A. 招募加工因子","B. 终止复制","C. 促进翻译","D. 降解DNA"],a:"A",e:"CTD磷酸化招募加帽、剪接、加尾因子，使转录与RNA加工偶联。"}
     ]
   };
   function enrichMolChapterTest(ch) {
