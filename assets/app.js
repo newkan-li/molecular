@@ -1858,15 +1858,15 @@
     });
     addByQ(ch, moduleMcq.concat(slideMcq), 20, "mcq", "ppt_mcq_" + ch.id, "PPT重点补充");
     addByQ(ch, moduleJudge.concat(slideJudge), 5, "judge", "ppt_judge_" + ch.id, "PPT重点补充");
-    addByQ(ch, moduleCalc, 2, "calc", "ppt_calc_" + ch.id, "PPT重点补充");
+    addByQ(ch, moduleCalc, 3, "calc", "ppt_calc_" + ch.id, "PPT重点补充");
     var ex = MOL_PPT_EXTRA[ch.id] || {};
     addByQ(ch, ex.mcq || [], 20, "mcq", "ppt_extra_mcq_" + ch.id, "PPT重点补充");
     addByQ(ch, ex.judge || [], 5, "judge", "ppt_extra_judge_" + ch.id, "PPT重点补充");
-    addByQ(ch, ex.calc || [], 2, "calc", "ppt_extra_calc_" + ch.id, "PPT重点补充");
+    addByQ(ch, ex.calc || [], 3, "calc", "ppt_extra_calc_" + ch.id, "PPT重点补充");
     ch.term = ch.term || [];
     var seenTerm = {}; ch.term.forEach(function (q) { if (q.term) seenTerm[String(q.term).replace(/\s+/g, "")] = 1; });
     var terms = Object.keys(termIdx).map(function (k) { return termIdx[k]; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; });
-    for (var ti = 0; ti < terms.length && ch.term.length < 3; ti++) {
+    for (var ti = 0; ti < terms.length && ch.term.length < 4; ti++) {
       var t = terms[ti].t; var tk = String(t.t || t.en || "").replace(/\s+/g, ""); if (!tk || seenTerm[tk]) continue;
       ch.term.push({ id: "ppt_term_" + ch.id + "_" + (ch.term.length + 1), modI: 0, term: t.t || t.en, def: t.d || t.t || t.en,
         kps: "", kp: null, src: "PPT重点术语", knowledge: t.d || t.t || t.en, kind: "term" });
