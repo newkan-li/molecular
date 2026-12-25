@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f5c8b">
 <title>老师PPT章节测试 · 分子生物学</title>
-<link rel="stylesheet" href="assets/style.css?v=20261223ppt5">
-<script src="assets/theme.js?v=20261223ppt5"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261225a">
+<script src="assets/theme.js?v=20261225a"></script>
 </head>
 <body data-page="ppt-tests">
 <div class="wrap">
@@ -31,7 +31,7 @@
   var i=0;
   function next(){
     if(i>=files.length){ document.dispatchEvent(new Event("DOMContentLoaded",{bubbles:true})); return; }
-    var sc=document.createElement("script"); sc.src=files[i++]+"?v=20261223ppt5";
+    var sc=document.createElement("script"); sc.src=files[i++]+"?v=20261225a";
     sc.onload=next; sc.onerror=next; document.body.appendChild(sc);
   }
   next();

@@ -3450,6 +3450,7 @@
   }
   function renderPPTTestPage() {
     var host = document.getElementById("pptHost"); if (!host) return;
+    host.innerHTML = "";
     var cid = ""; try { cid = new URLSearchParams(location.search).get("ch") || ""; } catch (e) { }
     if (!cid || !window.CHAPTERS || !window.CHAPTERS[cid]) {
       host.innerHTML = '<div class="statsbox" style="margin-bottom:10px"><b>选择老师PPT对应章节，直接做本章章节测试</b><div class="hint" style="margin-top:4px">完整包含每章「本章章节测试（老师PPT重点 · 按题型分类）」的题目、答案解析、做题记录、知识点掌握度与错题本；记录与章节页同步。</div></div>';
