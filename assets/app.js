@@ -1545,26 +1545,43 @@
   };
   var MOL_EXAM_MCQ_OVERRIDE = {
     ch01: [
-      {id:"ch01_ppt_mcq_1",q:"标志现代分子生物学诞生的事件是（　）",o:["A. DNA双螺旋","B. 物种起源","C. 孟德尔定律","D. 人类基因组"],a:"A",e:"1953年Watson和Crick提出DNA双螺旋结构，标志现代分子生物学诞生。"},
+      {id:"ch01_ppt_mcq_1",q:"标志现代分子生物学诞生的事件是（　）",o:["A. 物种起源","B. 孟德尔定律","C. 人类基因组","D. DNA双螺旋"],a:"D",e:"1953年Watson和Crick提出DNA双螺旋结构，标志现代分子生物学诞生。"},
       {id:"ch01_ppt_mcq_11",q:"孟德尔遗传规律论文发表于（　）",o:["A. 1854年","B. 1865年","C. 1900年","D. 1884年"],a:"B",e:"孟德尔于1865年发表植物杂交实验论文，提出遗传规律。"},
       {id:"ch01_ppt_mcq_9",q:"胡克在生物学史上的主要贡献是（　）",o:["A. 观察活细胞","B. 提出细胞学说","C. 命名cell","D. 提出进化论"],a:"C",e:"胡克改进复合显微镜，观察软木薄片并将小室命名为cell。"},
-      {id:"ch01_ppt_mcq_32",q:"Griffith肺炎链球菌转化实验观察到（　）",o:["A. 死S+活R→活S","B. 死R+活S→活R","C. 活S→小鼠存活","D. 活R→小鼠死亡"],a:"A",e:"加热杀死的S型菌与R型活菌混合注射可使小鼠死亡并分离出S型活菌，即转化现象。"},
+      {id:"ch01_ppt_mcq_32",q:"Griffith肺炎链球菌转化实验观察到（　）",o:["A. 死R+活S→活R","B. 活S→小鼠存活","C. 活R→小鼠死亡","D. 死S+活R→活S"],a:"D",e:"加热杀死的S型菌与R型活菌混合注射可使小鼠死亡并分离出S型活菌，即转化现象。"},
       {id:"ch01_ppt_mcq_14",q:"孟德尔两对相对性状F2表现型比例是（　）",o:["A. 9:3:3:1","B. 1:1:1:1","C. 3:1:3:1","D. 1:2:2:1"],a:"A",e:"孟德尔两对相对性状杂交F2中黄圆:黄皱:绿圆:绿皱接近9:3:3:1。"},
       {id:"ch01_ppt_mcq_20",q:"摩尔根获诺贝尔奖的理由是（　）",o:["A. DNA双螺旋","B. 染色体遗传","C. 中心法则","D. 转座子"],a:"B",e:"摩尔根通过果蝇实验证明基因位于染色体上，发现染色体在遗传中的作用。"},
       {id:"ch01_ppt_mcq_4",q:"达尔文科学发现主要源于（　）",o:["A. 医学训练","B. 神学解释","C. 环球考察","D. 停止研究"],a:"C",e:"达尔文长期观察积累并随贝格尔号环球考察，形成自然选择学说。"},
       {id:"ch01_ppt_mcq_40",q:"Franklin的51号照片显示DNA为（　）",o:["A. 双螺旋","B. 单链","C. 环状","D. 三链"],a:"A",e:"51号X射线衍射照片清晰显示DNA呈螺旋状，为双螺旋结构提供关键证据。"},
-      {id:"ch01_ppt_mcq_44",q:"Franklin的关键贡献是（　）",o:["A. 51号照片","B. 提出模型","C. 共享诺奖","D. 碱基配对"],a:"A",e:"Franklin的51号照片为Watson和Crick确定DNA螺旋结构提供了决定性证据。"},
+      {id:"ch01_ppt_mcq_44",q:"Franklin的关键贡献是（　）",o:["A. 提出模型","B. 共享诺奖","C. 碱基配对","D. 51号照片"],a:"D",e:"Franklin的51号照片为Watson和Crick确定DNA螺旋结构提供了决定性证据。"},
       {id:"ch01_ppt_mcq_37",q:"Hershey-Chase实验中32P主要位于（　）",o:["A. 上清","B. 沉淀","C. 蛋白质外壳","D. 培养基"],a:"B",e:"32P标记噬菌体DNA，搅拌离心后主要随细菌出现在沉淀中，证明DNA进入细菌。"},
       {id:"ch01_ppt_mcq_38",q:"DNA双螺旋模型的重要意义是（　）",o:["A. 证明转化因子","B. 证明DNA为遗传物质","C. 阐明储存与复制","D. 发现转化现象"],a:"C",e:"DNA双螺旋模型进一步阐明了DNA如何储存和复制遗传信息。"},
       {id:"ch01_ppt_mcq_56",q:"Maddox批评分子生物学（　）",o:["A. 过度显微","B. 放弃模式生物","C. 缺乏资金","D. 少整体研究"],a:"D",e:"Maddox批评大批分子生物学论文不涉及完整动植物，也很少讨论生理学。"},
       {id:"ch01_ppt_mcq_43",q:"1962年诺贝尔奖获得者是（　）",o:["A. Watson/Crick/Wilkins","B. Watson/Crick/Franklin","C. Watson/Crick","D. Wilkins"],a:"A",e:"1962年Watson、Crick与Wilkins共同获得诺贝尔生理学或医学奖。"},
-      {id:"ch01_ppt_mcq_28",q:"下列不属于该时期生物化学成果的是（　）",o:["A. 氨基酸揭示","B. DNA双螺旋","C. 代谢途径","D. 缓冲理论"],a:"B",e:"DNA双螺旋属于分子生物学成果；氨基酸、代谢途径和缓冲理论属于生物化学进展。"}
+      {id:"ch01_ppt_mcq_28",q:"下列不属于该时期生物化学成果的是（　）",o:["A. 氨基酸揭示","B. DNA双螺旋","C. 代谢途径","D. 缓冲理论"],a:"B",e:"DNA双螺旋属于分子生物学成果；氨基酸、代谢途径和缓冲理论属于生物化学进展。"},
+      {id:"ch01_mcq_1",q:"人类基因组工作草图完成于（　）",o:["A. 1953年","B. 1990年","C. 2000年","D. 2003年"],a:"C",e:"2000年人类基因组工作草图宣布完成，开启基因组学时代。"},
+      {id:"ch01_mcq_2",q:"《Nature》《Science》中生命科学论文占比约为（　）",o:["A. 56%","B. 45%","C. 35%","D. 75%"],a:"A",e:"PPT数据显示生命科学类论文在权威刊物中约占56%。"},
+      {id:"ch01_mcq_3",q:"可编程基因编辑技术是（　）",o:["A. PCR","B. CRISPR-Cas9","C. Sanger测序","D. 基因重组"],a:"B",e:"CRISPR-Cas9是可编程基因编辑技术，在人类基因组工作草图完成后建立。"},
+      {id:"ch01_mcq_4",q:"下列不属于PPT所述生命科学受关注表现的是（　）",o:["A. 政府重视","B. 企业投资","C. 媒体关注","D. 限制课程"],a:"D",e:"政府重视、企业投资和媒体关注均是生命科学受关注的表现；限制课程不属于其列。"},
+      {id:"ch01_mcq_5",q:"现代分子生物学的核心理论框架是（　）",o:["A. 双螺旋/中心法则","B. 细胞学说/进化论","C. 孟德尔定律/染色体","D. 自然选择/漂变"],a:"A",e:"现代分子生物学核心理论框架主要包括DNA双螺旋结构模型和中心法则。"},
+      {id:"ch01_mcq_6",q:"达尔文随贝格尔号环球考察的时间是（　）",o:["A. 1825—1827年","B. 1828—1831年","C. 1831—1836年","D. 1859—1882年"],a:"C",e:"达尔文于1831—1836年随贝格尔号环球考察，为进化论提供观察基础。"}
     ]
   };
   function enrichMolChapterTest(ch) {
     if (!ch || ch.__pptEnriched) return; ch.__pptEnriched = true;
     var ov = MOL_EXAM_MCQ_OVERRIDE[ch.id];
-    if (ov && ch.mcq) ch.mcq.forEach(function (q) { ov.forEach(function (r) { if (r.id === q.id) { Object.assign(q, r); q.oe = null; } }); });
+    if (ov && ch.mcq) {
+      ch.mcq.forEach(function (q) { ov.forEach(function (r) { if (r.id === q.id) { Object.assign(q, r); q.oe = null; } }); });
+      try {
+        var mk = PREFIX + "examVersion:" + ch.id, mv = "teacher-v1";
+        if (jget(mk, "") !== mv) {
+          var ids = {}; ov.forEach(function (r) { ids[r.id] = 1; });
+          var ms = mcqStore(ch.id); Object.keys(ms).forEach(function (id) { if (ids[id]) delete ms[id]; }); jset(PREFIX + "mcq:" + ch.id, ms);
+          var wl = wrongList(ch.id).filter(function (e) { return !e || !ids[e.id]; }); setWrong(ch.id, wl);
+          jset(mk, mv);
+        }
+      } catch (e) { }
+    }
     function cloneQ(q, kind, prefix, i) {
       var o = {}; for (var k in q) o[k] = q[k];
       if (!o.id) o.id = prefix + "_" + i;
