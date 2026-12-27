@@ -489,11 +489,27 @@
     if (document.body && document.body.dataset && document.body.dataset.ch) return document.body.dataset.ch;
     try { return new URLSearchParams(location.search).get("ch") || ""; } catch (e) { return ""; }
   }
+  function kpPageNo(kp, cid) {
+    if (!kp) return null;
+    var c = cid || currentCid(), ch = window.CHAPTERS && window.CHAPTERS[c]; if (!ch) return null;
+    window.__kpPageMap = window.__kpPageMap || {};
+    var mp = window.__kpPageMap[c];
+    if (!mp) {
+      mp = window.__kpPageMap[c] = {};
+      (ch.modules || []).forEach(function (m) {
+        (m.slides || []).forEach(function (s) { mp[c + "_s" + m.i + "_" + s.i] = (s.page != null ? s.page : null); });
+      });
+    }
+    return mp[kp] != null ? mp[kp] : null;
+  }
   function kpJump(q) {
     if (!q || !q.kp) return "";
     var cid = currentCid(), page = document.body ? document.body.dataset.page : "";
     var href = (page === "ppt-tests" || page === "wrong") && cid ? cid + ".html#s_" + encodeURIComponent(q.kp) : "#s_" + encodeURIComponent(q.kp);
-    return ' <a class="ppt-link" href="' + href + '" title="打开原PPT对应页（跳到原PPT页）">📽 对应PPT页</a>';
+    var pg = kpPageNo(q.kp, cid);
+    if (pg == null) { var pm = String(q.src || "").match(/(?:^|\D)p\s*(\d+)/i); if (pm) pg = parseInt(pm[1], 10); }
+    var label = pg != null ? "📽 对应PPT第" + pg + "页" : "📽 对应PPT页";
+    return ' <a class="ppt-link" href="' + href + '" title="打开原PPT对应页（第' + (pg != null ? pg : "?") + '页）">' + label + '</a>';
   }
   function srcTag(q) {
     return q && q.src ? '<span class="src">[' + esc(q.src) + ']</span>' : "";
