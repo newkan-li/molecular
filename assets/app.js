@@ -493,8 +493,7 @@
     if (!q || !q.kp) return "";
     var cid = currentCid(), page = document.body ? document.body.dataset.page : "";
     var href = (page === "ppt-tests" || page === "wrong") && cid ? cid + ".html#s_" + encodeURIComponent(q.kp) : "#s_" + encodeURIComponent(q.kp);
-    var ext = page !== "chapter" ? ' target="_blank" rel="noopener"' : "";
-    return ' <a class="ppt-link" href="' + href + '"' + ext + ' title="打开原PPT对应页">📽 对应PPT页</a>';
+    return ' <a class="ppt-link" href="' + href + '" title="打开原PPT对应页（跳到原PPT页）">📽 对应PPT页</a>';
   }
   function srcTag(q) {
     return q && q.src ? '<span class="src">[' + esc(q.src) + ']</span>' : "";
