@@ -1935,30 +1935,82 @@
 
   function renderChapterUnitTest(cid, ch) {
     enrichMolChapterTest(ch);
-    var counts = { mcq: (ch.mcq || []).length, judge: (ch.judge || []).length, fill: (ch.fill || []).length, short: (ch.short || []).length, calc: (ch.calc || []).length, term: (ch.term || []).length };
-    var total = counts.mcq + counts.judge + counts.fill + counts.short + counts.calc + counts.term;
+    var TYPES = [["mcq", "选择题", "选择"], ["judge", "判断题", "判断"], ["fill", "填空题", "填空"], ["term", "名词解释", "名词"], ["short", "简答题", "简答"], ["calc", "论述/推导", "论述"]];
+    var counts = {};
+    TYPES.forEach(function (t) { counts[t[0]] = (ch[t[0]] || []).length; });
+    var total = TYPES.reduce(function (a, t) { return a + counts[t[0]]; }, 0);
     if (!total) return null;
     var sec = el("section", "chapter-test"); sec.id = "chapter-test";
-    sec.appendChild(el("h2", "", "📝 本章章节测试（老师PPT重点 · 按题型分类）"));
-    sec.appendChild(el("p", "hint", "按老师PPT逐页考点出题，并保留教材深度题；共 " + total + " 题。客观题答错、主观题点“我不会”都会进入错题本。"));
-    var prevMode = CHAPTER_TEST_MODE; CHAPTER_TEST_MODE = true;
+    sec.appendChild(el("h2", "", "📝 本章章节测试（老师PPT重点 · 按PPT页码顺序）"));
+    sec.appendChild(el("p", "hint", "默认按老师PPT页码顺序排列，可切换为按题型分类；共 " + total + " 题。客观题答错、主观题点“我不会”都会进入错题本。"));
+    var prevMode = CHAPTER_TEST_MODE;
     var resetBtn = el("button", "navbtn", "🔄 重置本章所有题目");
     resetBtn.style.cssText = "width:auto;margin:6px 0 10px";
     resetBtn.onclick = function () { resetChapterQuestions(cid); };
     sec.appendChild(resetBtn);
+    var modeKey = "mol_ppt_sort_" + cid;
+    var mode = "page"; try { mode = localStorage.getItem(modeKey) || "page"; } catch (e) { }
+    if (mode !== "type") mode = "page";
+    var sortBar = el("div", "navbtns"); sortBar.style.cssText = "margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+    var bPage = el("button", "navbtn", "📄 按PPT页码顺序");
+    var bType = el("button", "navbtn", "📚 按题型分类");
+    [bPage, bType].forEach(function (b) { b.style.cssText = "width:auto;margin:0;display:inline-block"; });
+    function syncSortBtns() {
+      bPage.classList.toggle("on", mode === "page"); bType.classList.toggle("on", mode === "type");
+      bPage.setAttribute("aria-pressed", mode === "page" ? "true" : "false");
+      bType.setAttribute("aria-pressed", mode === "type" ? "true" : "false");
+    }
+    bPage.onclick = function () { mode = "page"; try { localStorage.setItem(modeKey, mode); } catch (e) { } syncSortBtns(); renderBody(); };
+    bType.onclick = function () { mode = "type"; try { localStorage.setItem(modeKey, mode); } catch (e) { } syncSortBtns(); renderBody(); };
+    sortBar.appendChild(bPage); sortBar.appendChild(bType);
+    var orderHint = el("span", "hint", ""); orderHint.style.margin = "0"; sortBar.appendChild(orderHint);
+    sec.appendChild(sortBar);
     var box = el("details", "test-wrap"); box.open = false;
-    box.appendChild(el("summary", "", "展开本章章节测试（" + total + " 题）"));
-    function ut(node) { if (node && node.id) node.id = "ut_" + node.id; return node; }
-    var no = 0;
-    function hn(t) { return el("h3", "", ["一", "二", "三", "四", "五", "六"][no++] + "、" + t); }
-    if (counts.mcq) { box.appendChild(hn("选择题（老师PPT逐页考点 + 教材题）")); ch.mcq.forEach(function (q, i) { box.appendChild(ut(renderMCQ(cid, q, i + 1))); }); }
-    if (counts.judge) { box.appendChild(hn("判断题（老师PPT逐页考点）")); ch.judge.forEach(function (q, i) { box.appendChild(ut(renderJudge(cid, q, i + 1))); }); }
-    if (counts.fill) { box.appendChild(hn("填空题（老师PPT逐页考点）")); ch.fill.forEach(function (q, i) { box.appendChild(ut(renderFill(cid, q, i + 1))); }); }
-    if (counts.term) { box.appendChild(hn("名词解释（教材深度题）")); ch.term.forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "term"))); }); }
-    if (counts.short) { box.appendChild(hn("简答题（教材深度题）")); (ch.short || []).forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "short"))); }); }
-    if (counts.calc) { box.appendChild(hn("论述 / 推导题（教材深度题）")); (ch.calc || []).forEach(function (q, i) { box.appendChild(ut(renderSelf(cid, q, i + 1, "calc"))); }); }
-    CHAPTER_TEST_MODE = prevMode;
+    var summary = el("summary", ""); box.appendChild(summary);
     sec.appendChild(box);
+    function pageOf(q) {
+      var p = kpPageNo(q && q.kp, cid);
+      if (p == null) { var m = String(q && q.src || "").match(/(?:^|\D)p\s*(\d+)/i); if (m) p = parseInt(m[1], 10); }
+      return p == null ? 999999 : p;
+    }
+    function ut(node) { if (node && node.id) node.id = "ut_" + node.id; return node; }
+    function addBadge(node, label) { var p = node && node.querySelector(".qq"); if (p) p.insertAdjacentHTML("afterbegin", '<span class="src">[' + label + ']</span> '); return node; }
+    function buildEntries() {
+      var out = [];
+      TYPES.forEach(function (t, ti) {
+        (ch[t[0]] || []).forEach(function (q, qi) { out.push({ q: q, kind: t[0], label: t[2], ti: ti, qi: qi, page: pageOf(q) }); });
+      });
+      return out;
+    }
+    function renderOne(it, idx) {
+      if (it.kind === "mcq") return renderMCQ(cid, it.q, idx);
+      if (it.kind === "judge") return renderJudge(cid, it.q, idx);
+      if (it.kind === "fill") return renderFill(cid, it.q, idx);
+      return renderSelf(cid, it.q, idx, it.kind);
+    }
+    function renderBody() {
+      while (box.children.length > 1) box.removeChild(box.lastChild);
+      summary.textContent = "展开本章章节测试（" + total + " 题 · " + (mode === "page" ? "按PPT页码顺序" : "按题型分类") + "）";
+      orderHint.textContent = mode === "page" ? "当前：按PPT页码升序（跨题型统一排序）" : "当前：按题型分组，组内按PPT页码升序";
+      CHAPTER_TEST_MODE = true;
+      try {
+        var entries = buildEntries();
+        if (mode === "page") {
+          entries.sort(function (a, b) { return a.page - b.page || a.ti - b.ti || a.qi - b.qi; });
+          box.appendChild(el("h3", "", "一、按老师PPT页码顺序（共 " + total + " 题）"));
+          entries.forEach(function (it, i) { box.appendChild(ut(addBadge(renderOne(it, i + 1), it.label))); });
+        } else {
+          var no = 0;
+          TYPES.forEach(function (t) {
+            var arr = entries.filter(function (e) { return e.kind === t[0]; }).sort(function (a, b) { return a.page - b.page || a.qi - b.qi; });
+            if (!arr.length) return;
+            box.appendChild(el("h3", "", ["一", "二", "三", "四", "五", "六"][no++] + "、" + t[1] + "（组内按PPT页码顺序）"));
+            arr.forEach(function (e, i) { box.appendChild(ut(addBadge(renderOne(e, i + 1), e.label))); });
+          });
+        }
+      } finally { CHAPTER_TEST_MODE = prevMode; }
+    }
+    syncSortBtns(); renderBody();
     var bar = el("div", "navbtns");
     var wb = el("button", "navbtn", "📕 打开本章错题本"); wb.onclick = function () { openWrongDrawer(cid, ch); }; bar.appendChild(wb);
     var top = el("a", "navbtn", "↑ 回到本章开头"); top.href = "#main"; top.style.cssText = "width:auto;display:inline-block;text-decoration:none"; bar.appendChild(top);
@@ -3542,7 +3594,7 @@
     var sec = renderChapterUnitTest(cid, ch);
     if (sec) {
       var d = sec.querySelector("details.test-wrap"); if (d) d.open = true;
-      var title = sec.querySelector("h2"); if (title) title.textContent = "📝 " + m.title + " · 本章章节测试（老师PPT重点 · 按题型分类）";
+      var title = sec.querySelector("h2"); if (title) title.textContent = "📝 " + m.title + " · 本章章节测试（老师PPT重点 · 按PPT页码顺序）";
       host.appendChild(sec);
     } else host.appendChild(el("p", "empty", "本章暂无章节测试。"));
     var bar = el("div", "navbtns");
