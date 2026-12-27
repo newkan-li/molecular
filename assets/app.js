@@ -485,9 +485,16 @@
   }
 
   /* ================= MCQ ================= */
+  function currentCid() {
+    if (document.body && document.body.dataset && document.body.dataset.ch) return document.body.dataset.ch;
+    try { return new URLSearchParams(location.search).get("ch") || ""; } catch (e) { return ""; }
+  }
   function kpJump(q) {
     if (!q || !q.kp) return "";
-    return ' <a class="ppt-link" href="#s_' + q.kp + '">📽 对应PPT页</a>';
+    var cid = currentCid(), page = document.body ? document.body.dataset.page : "";
+    var href = (page === "ppt-tests" || page === "wrong") && cid ? cid + ".html#s_" + encodeURIComponent(q.kp) : "#s_" + encodeURIComponent(q.kp);
+    var ext = page !== "chapter" ? ' target="_blank" rel="noopener"' : "";
+    return ' <a class="ppt-link" href="' + href + '"' + ext + ' title="打开原PPT对应页">📽 对应PPT页</a>';
   }
   function srcTag(q) {
     return q && q.src ? '<span class="src">[' + esc(q.src) + ']</span>' : "";
@@ -1851,7 +1858,7 @@
         if (sl.check && sl.check.kind === "judge") slideJudge.push(sl.check);
         (sl.terms || []).forEach(function (t) {
           var key = String(t.t || t.en || "").replace(/\s+/g, ""); if (!key) return;
-          if (!termIdx[key]) { termIdx[key] = { n: 0, t: t, i: termCount++ }; }
+          if (!termIdx[key]) { termIdx[key] = { n: 0, t: t, i: termCount++, kp: ch.id + "_s" + m.i + "_" + sl.i }; }
           termIdx[key].n++;
         });
       });
@@ -1869,7 +1876,7 @@
     for (var ti = 0; ti < terms.length && ch.term.length < 4; ti++) {
       var t = terms[ti].t; var tk = String(t.t || t.en || "").replace(/\s+/g, ""); if (!tk || seenTerm[tk]) continue;
       ch.term.push({ id: "ppt_term_" + ch.id + "_" + (ch.term.length + 1), modI: 0, term: t.t || t.en, def: t.d || t.t || t.en,
-        kps: "", kp: null, src: "PPT重点术语", knowledge: t.d || t.t || t.en, kind: "term" });
+        kps: "", kp: terms[ti].kp || null, src: "PPT重点术语", knowledge: t.d || t.t || t.en, kind: "term" });
       seenTerm[tk] = 1;
     }
     ch.short = ch.short || [];
@@ -1892,6 +1899,23 @@
         if (core.length) ch.short.push({ id: "ppt_short_core_" + ch.id, q: qq, a: ans, kps: core.join("；"), kp: null, src: "PPT核心要点", knowledge: ans, kind: "short" });
       }
     }
+    function ensureQKp(q) {
+      if (!q || q.kp) return;
+      var mods = ch.modules || [], pageM = String(q.src || "").match(/(?:^|\D)p\s*(\d+)/i), pageNo = pageM ? parseInt(pageM[1], 10) : null;
+      var found = "";
+      if (pageNo != null) {
+        for (var mi = 0; mi < mods.length && !found; mi++) {
+          var sls = mods[mi].slides || [];
+          for (var si = 0; si < sls.length; si++) { if (sls[si].page === pageNo) { found = ch.id + "_s" + mods[mi].i + "_" + sls[si].i; break; } }
+        }
+      }
+      if (!found) {
+        var mi2 = (q.modI != null && mods[q.modI]) ? q.modI : 0, mm = mods[mi2] || mods[0], s0 = mm && mm.slides && mm.slides[0];
+        if (s0) found = ch.id + "_s" + mm.i + "_" + s0.i;
+      }
+      q.kp = found || (ch.id + "_s0_0");
+    }
+    ["mcq", "judge", "fill", "term", "short", "calc"].forEach(function (k) { (ch[k] || []).forEach(ensureQKp); });
   }
 
   function renderChapterUnitTest(cid, ch) {
@@ -3520,7 +3544,7 @@
     if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(function () { }); } catch (e) { } }
     maybeRemind(); setInterval(maybeRemind, 60000);
     var page = document.body.dataset.page;
-    if (page === "chapter") renderChapter(document.body.dataset.ch);
+    if (page === "chapter") { renderChapter(document.body.dataset.ch); setTimeout(scrollToChapterHash, 80); setTimeout(scrollToChapterHash, 700); }
     else if (page === "index") renderIndex();
     else if (page === "ppt-tests") renderPPTTestPage();
     else if (page === "wrong") renderWrongPage();
@@ -3531,6 +3555,13 @@
     else if (page === "textbook") renderTextbook();
     else if (page === "zhenti") renderZhenti();
   }
+  function scrollToChapterHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    var id = location.hash.slice(1); try { id = decodeURIComponent(id); } catch (e) { }
+    var t = document.getElementById(id); if (!t) return;
+    try { t.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { t.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", scrollToChapterHash);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootPage);
   else bootPage();
   window.CELL_BOOT = bootPage;
