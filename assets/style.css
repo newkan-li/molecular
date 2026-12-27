@@ -1507,3 +1507,20 @@ html[data-theme="dark"] .cts-ok{background:#172a20;border-left-color:#5cc07a}
 html[data-theme="dark"] .cts-bad{background:#2a1c1b;border-left-color:#e0715c}
 html[data-theme="dark"] .cts-todo{background:#1a2027;border-left-color:#6b7b8e}
 html[data-theme="dark"] .cts-tag{background:#22303d;color:#9cc9eb}
+
+/* ================= 滚动性能修复：关闭滚动时大面积毛玻璃重绘/背景动画 ================= */
+html{scroll-behavior:auto!important}
+body::before{animation:none!important;transform:none!important;will-change:auto!important}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+aside{background:var(--bg)!important;background-image:none!important;box-shadow:none!important}
+.card,.slide,.q,.checkpoint,.statsbox,.notice,.wb-entry,.gitem,.rev-card,.fc-card,.fc-catbox,.test-wrap,.dcell,.fcp,.fc-recb{background:var(--card)!important;background-image:none!important}
+.slide{background:var(--card)!important}
+.points,.fignote,.previewbox,.notes-rich{background:var(--soft)!important;background-image:none!important}
+.hero{background:linear-gradient(135deg,#234f7a,#1f8a9b)!important;background-image:linear-gradient(135deg,#234f7a,#1f8a9b)!important;box-shadow:none!important}
+.navbtn,.navrow .navbtn,.mobile-navbtn,.mopt,.checkpoint .cp-opt,.rev-opt,.fc-chip,.fc-rate button,.vtab,.self button,.causes button,.hwbar button,.voice-btn,.analyze-btn{background:var(--soft)!important;background-image:none!important;box-shadow:none!important}
+#themebar{background:var(--card)!important;background-image:none!important;box-shadow:0 1px 4px rgba(20,30,60,.12)!important}
+.analysis-box,.voice-btn,.analyze-btn,details.sol{background:var(--card)!important;background-image:none!important}
+input.ans,textarea.ta,.checkpoint .cp-in,.planrow input[type=date],.planrow input[type=number],.confnote{background:var(--card)!important;background-image:none!important}
+#gate .gatebox{background:var(--card)!important}
+html[data-theme="dark"] .hero{background:linear-gradient(135deg,#17324d,#155d68)!important;background-image:linear-gradient(135deg,#17324d,#155d68)!important}
+html[data-theme="sepia"] .hero{background:linear-gradient(135deg,#7a5a2f,#8a6b3d)!important;background-image:linear-gradient(135deg,#7a5a2f,#8a6b3d)!important}
