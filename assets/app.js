@@ -953,7 +953,7 @@
     if (knowledge || kp) {
       var kbox = el("div", "q-knowledge");
       kbox.innerHTML = (knowledge ? '<b>🎯 本题考查知识点：</b>' + esc(String(knowledge).replace(/\s+/g, " ").trim()) : "") +
-        (kp ? ' <a class="ppt-link" href="' + (document.body.dataset.page === "wrong" ? cid + ".html" : "") + '#s_' + esc(kp) + '">📽 回到对应PPT页</a>' : "");
+        (kp ? ' <a class="ppt-link" href="' + (document.body.dataset.page === "wrong" ? cid + ".html" : "") + '#s_' + esc(kp) + '">📽 回到对应PPT' + (kpPageNo(kp, cid) != null ? "第" + kpPageNo(kp, cid) + "页" : "页") + '</a>' : "");
       item.appendChild(kbox);
     }
     var act = el("div", "act");
@@ -1246,7 +1246,7 @@
     else if (pick && pick.q && pick.q.q) { q = pick.q; kind = pick.kind; }
     else return null;
     var box = el("div", "checkpoint");
-    box.appendChild(el("div", "cp-h", "🎯 本页自测（选做，不计入已读）" + srcTag(q)));
+    box.appendChild(el("div", "cp-h", "🎯 本页自测（选做，不计入已读）" + srcTag(q) + kpJump({ kp: kp })));
     var done = false;
     var fb = el("div", "cp-fb");
     function optLetter(o) { return String(o).trim().charAt(0); }
